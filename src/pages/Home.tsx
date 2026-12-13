@@ -91,7 +91,7 @@ const starts: Start[] = [
   },
   {
     who: 'An organisation that needs a private copy',
-    what: <>Host Cortex in a private repository with this one as <code>upstream</code>. <Link to="/install">A private copy</Link> has the commands.</>,
+    what: <>Host Cortex in a private repository with Cortex as <code>upstream</code>. <Link to="/install">A private copy</Link> has the commands.</>,
   },
   {
     who: 'A product owner or business analyst',

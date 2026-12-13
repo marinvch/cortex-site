@@ -10,7 +10,7 @@ The first two lines add the marketplace and install the plugin. The third, `/set
 
 **Used Cortex before 3.0.0?** Every ritual now has a plain name for the job it does.
 [docs/renamed-rituals.md](https://github.com/marinvch/Cortex/blob/master/docs/renamed-rituals.md)
-maps every old name to its new one. One old name still answers, but not with Cortex: Cortex's old
+maps every old name to its new one. Some old names now belong to Claude Code instead: Cortex's old
 `/ship` is now `/merge-work`, and on current Claude Code typing `/ship` runs Claude Code's own
 command, which does a different job. **`/merge-work` is not Claude Code's `/ship`**, below, says how
 they differ.
