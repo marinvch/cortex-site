@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Cortex</title>
+    <!--
+      The site routes with a hash (#/install), because GitHub Pages serves one file per path. A link
+      written as a path (/cortex-site/install) reaches this page instead. Send it to the same route
+      as a hash; a route the app does not know shows the app's own not-found page.
+    -->
+    <script>
+      (function () {
+        var base = '/cortex-site/';
+        var path = location.pathname;
+        var route = path.indexOf(base) === 0 ? path.slice(base.length) : '';
+        route = route.replace(/\/+$/, '');
+        location.replace(base + (route ? '#/' + route : '') + location.search);
+      })();
+    </script>
+    <style>
+      body { margin: 0; padding: 2rem 1rem; background: #17110b; color: #fbf3e8;
+        font: 18px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      a { color: #ffb05a; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <p>Taking you to the page… If nothing happens, <a href="/cortex-site/">open the Cortex site</a>.</p>
+  </body>
+</html>
