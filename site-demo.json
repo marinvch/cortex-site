@@ -85,6 +85,20 @@
             ]
           },
           {
+            "id": "stop-check",
+            "stage": "build",
+            "status": "blocked",
+            "title": "The fast check before a turn that changed code ends",
+            "why": "no typecheck or lint command detected, so there is no fast check to run before a turn ends",
+            "needs": [
+              "a typecheck or lint command — Stop fires after every response, so it runs only a check that is fast and exits"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/check-on-stop.sh"
+            ]
+          },
+          {
             "id": "verification",
             "stage": "test",
             "status": "missing",
@@ -108,6 +122,20 @@
             ],
             "paths": [
               ".claude/agents/verifier.md"
+            ]
+          },
+          {
+            "id": "task-tests",
+            "stage": "test",
+            "status": "blocked",
+            "title": "Tests at task completion — a task stays open while they fail",
+            "why": "no test command detected, so there is nothing to run when a task closes",
+            "needs": [
+              "a test command that runs once and exits — a watch script would hold the task until the hook timed out"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/run-tests.sh"
             ]
           },
           {
@@ -242,7 +270,7 @@
       "loop": {
         "greenfield": false,
         "served": 0,
-        "total": 7,
+        "total": 9,
         "stages": [
           "plan",
           "design",
@@ -292,6 +320,20 @@
             ]
           },
           {
+            "id": "stop-check",
+            "stage": "build",
+            "status": "missing",
+            "title": "The fast check before a turn that changed code ends",
+            "why": "`npm run lint` (the lint) runs before a turn ends, and only when the turn changed HEAD, the diff or an untracked file — a turn that only answered costs nothing",
+            "needs": [
+              "a typecheck or lint command — Stop fires after every response, so it runs only a check that is fast and exits"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/check-on-stop.sh"
+            ]
+          },
+          {
             "id": "verification",
             "stage": "test",
             "status": "missing",
@@ -315,6 +357,20 @@
             ],
             "paths": [
               ".claude/agents/verifier.md"
+            ]
+          },
+          {
+            "id": "task-tests",
+            "stage": "test",
+            "status": "missing",
+            "title": "Tests at task completion — a task stays open while they fail",
+            "why": "`npm test` runs once and exits, so it can hold a task open when it fails; it runs when the session marks a task complete, not when a subagent finishes",
+            "needs": [
+              "a test command that runs once and exits — a watch script would hold the task until the hook timed out"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/run-tests.sh"
             ]
           },
           {
@@ -446,7 +502,7 @@
       "loop": {
         "greenfield": false,
         "served": 0,
-        "total": 8,
+        "total": 10,
         "stages": [
           "plan",
           "design",
@@ -496,6 +552,20 @@
             ]
           },
           {
+            "id": "stop-check",
+            "stage": "build",
+            "status": "missing",
+            "title": "The fast check before a turn that changed code ends",
+            "why": "`npm run lint` (the lint) runs before a turn ends, and only when the turn changed HEAD, the diff or an untracked file — a turn that only answered costs nothing",
+            "needs": [
+              "a typecheck or lint command — Stop fires after every response, so it runs only a check that is fast and exits"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/check-on-stop.sh"
+            ]
+          },
+          {
             "id": "verification",
             "stage": "test",
             "status": "missing",
@@ -519,6 +589,20 @@
             ],
             "paths": [
               ".claude/agents/verifier.md"
+            ]
+          },
+          {
+            "id": "task-tests",
+            "stage": "test",
+            "status": "missing",
+            "title": "Tests at task completion — a task stays open while they fail",
+            "why": "`npm test` runs once and exits, so it can hold a task open when it fails; it runs when the session marks a task complete, not when a subagent finishes",
+            "needs": [
+              "a test command that runs once and exits — a watch script would hold the task until the hook timed out"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/run-tests.sh"
             ]
           },
           {
