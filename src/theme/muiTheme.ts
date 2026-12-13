@@ -1,28 +1,29 @@
 import { createTheme } from '@mui/material/styles'
 
-// Mirrors the tokens in index.css. Text colours hold 7:1 or better on their surface, and no
-// component renders text under 13px — MUI's Tooltip defaults to 11px, hence the override below.
+// Mirrors the tokens in index.css; the dark values are Cortex View's. Text colours hold 7:1 or
+// better on their surface, and no component renders text under 15px — MUI's Tooltip defaults to
+// 11px, hence the override below.
 export function createMuiTheme(mode: 'light' | 'dark') {
   const light = mode === 'light'
-  const accent = light ? '#5a3000' : '#ffc766'
+  const accent = light ? '#5a3000' : '#ffb05a'
   return createTheme({
     palette: {
       mode,
       primary: {
-        main: light ? '#5a3000' : '#f5b041',
-        dark: light ? '#3f2200' : '#d99a2b',
-        light: light ? '#7a4100' : '#ffc766',
-        contrastText: light ? '#ffffff' : '#1a1208',
+        main: light ? '#5a3000' : '#ffb05a',
+        dark: light ? '#3f2200' : '#e8963f',
+        light: light ? '#7a4100' : '#ffc98a',
+        contrastText: light ? '#ffffff' : '#1a0f04',
       },
       background: {
-        default: light ? '#fbf8f3' : '#0f0d0b',
-        paper: light ? '#f4efe7' : '#151210',
+        default: light ? '#fbf8f3' : '#17110b',
+        paper: light ? '#f4efe7' : '#1f1710',
       },
       text: {
-        primary: light ? '#1a1512' : '#f3ede4',
-        secondary: light ? '#3d342c' : '#d6cabb',
+        primary: light ? '#1a1512' : '#fbf3e8',
+        secondary: light ? '#3d342c' : '#eadbc6',
       },
-      divider: light ? '#cfc2b0' : '#3d332b',
+      divider: light ? '#cfc2b0' : '#4a3a2a',
     },
     typography: {
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
@@ -39,12 +40,12 @@ export function createMuiTheme(mode: 'light' | 'dark') {
         defaultProps: { arrow: true, placement: 'bottom' },
         styleOverrides: {
           tooltip: {
-            fontSize: '0.875rem',
+            fontSize: '0.9375rem',
             fontWeight: 600,
-            color: light ? '#ffffff' : '#1a1512',
-            backgroundColor: light ? '#1a1512' : '#f3ede4',
+            color: light ? '#ffffff' : '#17110b',
+            backgroundColor: light ? '#1a1512' : '#fbf3e8',
           },
-          arrow: { color: light ? '#1a1512' : '#f3ede4' },
+          arrow: { color: light ? '#1a1512' : '#fbf3e8' },
         },
       },
       MuiListItemButton: {
@@ -54,10 +55,10 @@ export function createMuiTheme(mode: 'light' | 'dark') {
             margin: '1px 10px',
             padding: '6px 12px',
             '&.Mui-selected': {
-              backgroundColor: light ? 'rgba(90, 48, 0, 0.10)' : 'rgba(245, 176, 65, 0.14)',
+              backgroundColor: light ? 'rgba(90, 48, 0, 0.10)' : 'rgba(255, 176, 90, 0.14)',
               color: accent,
-              boxShadow: `inset 3px 0 0 ${light ? '#b86e00' : '#f5b041'}`,
-              '&:hover': { backgroundColor: light ? 'rgba(90, 48, 0, 0.14)' : 'rgba(245, 176, 65, 0.2)' },
+              boxShadow: `inset 3px 0 0 ${light ? '#b86e00' : '#ffb05a'}`,
+              '&:hover': { backgroundColor: light ? 'rgba(90, 48, 0, 0.14)' : 'rgba(255, 176, 90, 0.2)' },
               '& .MuiListItemIcon-root': { color: accent },
             },
           },

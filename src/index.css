@@ -1,10 +1,13 @@
 @import "tailwindcss";
 
 /*
-  Cortex site theme — a dark HUD with warm amber accents, and a matching light theme, aligned with
-  Cortex View. Readability is a requirement, not a preference: every text colour below holds at
-  least 7:1 against the surface it sits on, and no text is set under 13px. Check both before adding
-  a colour or a size. Code blocks are dark in both themes, with their own high-contrast palette.
+  Cortex site theme — warm amber on a warm umber ground, and a matching light theme. The dark
+  palette is Cortex View's own (index/lib/view-html.mjs, THEMES.dark), and labels use its display
+  face in spaced capitals, so the pages that show the product look like the product.
+  Readability is a requirement, not a preference: every text colour below holds at least 7:1
+  against the surface it sits on, body text is 16px or more at every width, and no text is set
+  under 15px. Check both before adding a colour or a size. Code blocks are dark in both themes,
+  with their own high-contrast palette.
 */
 
 /* ── Theme tokens ── */
@@ -13,8 +16,11 @@
   --sidebar-w: 272px;
   --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
   --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  /* Cortex View's display face: headings, labels and the numbers on stat tiles. */
+  --display: Bahnschrift, 'DIN Alternate', 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
 
   /* Light */
+  color-scheme: light;
   --bg:            #fbf8f3;
   --bg-sidebar:    #f4efe7;
   --bg-card:       #efe8dd;
@@ -33,27 +39,31 @@
   --ok:            #14532d;
   --scrim:         rgba(26, 21, 18, 0.45);
   --grid-line:     rgba(90, 48, 0, 0.06);
+  --label:         #5a3000;
 }
 
+/* Cortex View's dark palette: warm umber, not near-black, with near-white inks. */
 [data-theme="dark"] {
-  --bg:            #0f0d0b;
-  --bg-sidebar:    #151210;
-  --bg-card:       #1b1714;
-  --bg-inline:     #2a221b;
-  --border:        #3d332b;
-  --border-strong: #7a6552;
-  --text:          #f3ede4;
-  --text-muted:    #d6cabb;
-  --accent:        #ffc766;   /* 12:1 on --bg */
-  --accent-fill:   #f5b041;
-  --accent-fill-hover: #ffc766;
-  --on-accent:     #1a1208;
-  --accent-tint:   rgba(245, 176, 65, 0.13);
-  --accent-line:   #f5b041;
-  --inline-code:   #ffd28a;
-  --ok:            #b8f0c8;
+  color-scheme: dark;   /* dark scrollbars and form controls, as Cortex View does */
+  --bg:            #17110b;   /* View --bg */
+  --bg-sidebar:    #1f1710;   /* View --surface */
+  --bg-card:       #271d14;   /* View --raised */
+  --bg-inline:     #2a2016;   /* View --surface-2 */
+  --border:        #4a3a2a;
+  --border-strong: #8a6f55;
+  --text:          #fbf3e8;   /* View --ink */
+  --text-muted:    #eadbc6;   /* View --ink-2 */
+  --label:         #ffc98a;   /* View --label */
+  --accent:        #ffb05a;   /* View --acc: 10.3:1 on --bg, 8.8:1 on --bg-inline; on --accent-tint over a card use --label */
+  --accent-fill:   #ffb05a;
+  --accent-fill-hover: #ffc98a;
+  --on-accent:     #1a0f04;
+  --accent-tint:   rgba(255, 176, 90, 0.14);
+  --accent-line:   #ffb05a;
+  --inline-code:   #ffc98a;
+  --ok:            #7ee2a8;
   --scrim:         rgba(0, 0, 0, 0.6);
-  --grid-line:     rgba(245, 176, 65, 0.05);
+  --grid-line:     rgba(255, 196, 130, 0.05);
 }
 
 /* Code blocks: dark in both themes, every token ≥ 7:1 on --code-bg. */
@@ -141,9 +151,11 @@ html, body, #root {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-weight: 800;
-  font-size: 1.125rem;
-  letter-spacing: 0.02em;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
   color: var(--text);
   text-decoration: none;
 }
@@ -152,7 +164,7 @@ html, body, #root {
 
 .header-version {
   font-family: var(--mono);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--accent);
   border: 1px solid var(--border-strong);
@@ -162,7 +174,7 @@ html, body, #root {
 
 .header-tag {
   font-family: var(--mono);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--text-muted);
 }
 
@@ -170,6 +182,8 @@ html, body, #root {
 
 @media (max-width: 640px) {
   .header-tag { display: none; }
+  .header { padding: 0 0.75rem; gap: 0.5rem; }
+  .header-logo { letter-spacing: 0.14em; }
 }
 
 /* ── Sidebar ── */
@@ -185,12 +199,12 @@ html, body, #root {
 .sidebar-group-title {
   display: block;
   padding: 1.1rem 1.5rem 0.35rem;
-  font-family: var(--mono);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--label);
 }
 
 .sidebar-footer {
@@ -202,7 +216,7 @@ html, body, #root {
 .sidebar-footer a {
   display: block;
   margin-bottom: 0.5rem;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--text-muted);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -252,10 +266,11 @@ html, body, #root {
 .prose { color: var(--text); font-size: 1.0625rem; }
 
 .prose h1 {
+  font-family: var(--display);
   font-size: 2.25rem;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   margin: 0 0 1.25rem;
   padding-bottom: 0.75rem;
   border-bottom: 2px solid var(--accent-line);
@@ -284,7 +299,7 @@ html, body, #root {
 
 .prose code {
   font-family: var(--mono);
-  font-size: 0.9em;
+  font-size: max(0.9em, 15px);
   color: var(--inline-code);
   background: var(--bg-inline);
   padding: 0.1em 0.4em;
@@ -305,7 +320,7 @@ html, body, #root {
   display: block;
   background: none;
   padding: 0;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.6;
   color: var(--code-text);
 }
@@ -331,15 +346,15 @@ html, body, #root {
   overflow-x: auto;
   border-collapse: collapse;
   margin: 0 0 1.5rem;
-  font-size: 0.975rem;
+  font-size: 1rem;
 }
 
 .prose th {
   text-align: left;
-  font-family: var(--mono);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text);
   background: var(--bg-card);
@@ -377,7 +392,7 @@ html, body, #root {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--mono);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--accent);
   border: 1px solid var(--border-strong);
@@ -395,10 +410,11 @@ html, body, #root {
 }
 
 .hero h1 {
+  font-family: var(--display);
   font-size: clamp(2.1rem, 5vw, 3.25rem);
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   margin: 0 0 1.25rem;
 }
 
@@ -443,10 +459,10 @@ html, body, #root {
 
 .install-box-label {
   display: block;
-  font-family: var(--mono);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--code-comment);
   margin-bottom: 0.4rem;
@@ -471,16 +487,75 @@ html, body, #root {
 .section { margin-top: 3rem; }
 
 .section-title {
-  font-family: var(--mono);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--label);
   margin: 0 0 0.5rem;
 }
 
-.section h2 { font-size: 1.6rem; font-weight: 800; margin: 0 0 1.25rem; }
+.section h2 { font-family: var(--display); font-size: 1.75rem; font-weight: 600; letter-spacing: 0.01em; margin: 0 0 1.25rem; }
+
+/* ── Stat tiles (home hero), after Cortex View's vitals: a spaced-capitals label over a big number ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  max-width: 44rem;
+  margin: 0 0 2rem;
+}
+.stat {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent-line);
+  border-radius: 10px;
+  padding: 0.8rem 1rem 0.9rem;
+}
+.stat dt {
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+.stat dd {
+  margin: 0.2rem 0 0;
+  font-family: var(--display);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.stat dd small {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* ── Who it is for, where to start (home) ── */
+.audience { margin: 0 0 1.5rem; padding-left: 1.25rem; font-size: 1.0625rem; }
+.audience li { margin-bottom: 0.4rem; }
+.audience li::marker { color: var(--accent); }
+.starts { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin: 0; }
+.start { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; }
+.start dt { font-weight: 700; font-size: 1.0625rem; margin: 0 0 0.35rem; }
+.start dd { margin: 0; font-size: 1rem; color: var(--text-muted); }
+.start a, .steps + p a { color: var(--accent); font-weight: 700; }
+.start code, .steps + p code {
+  font-family: var(--mono);
+  font-size: 0.95em;
+  color: var(--inline-code);
+  background: var(--bg-inline);
+  padding: 0.05em 0.35em;
+  border-radius: 4px;
+}
 
 .features {
   display: grid;
@@ -555,12 +630,12 @@ html, body, #root {
 }
 .fact-filter::placeholder { color: var(--text-muted); opacity: 1; }
 
-.fact-count { font-family: var(--mono); font-size: 0.9375rem; color: var(--text-muted); }
+.fact-count { font-family: var(--mono); font-size: 1rem; color: var(--text-muted); }
 
 .badge {
   display: inline-block;
   font-family: var(--mono);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   white-space: nowrap;
   border-radius: 999px;
@@ -598,12 +673,12 @@ html, body, #root {
 }
 
 .view-embed-label {
-  font-family: var(--mono);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--label);
   background: var(--accent-tint);
   border: 1px solid var(--accent-line);
   border-radius: 999px;
@@ -683,7 +758,7 @@ html, body, #root {
   overflow-y: auto;
   border-radius: 8px;
   font-family: var(--mono);
-  font-size: 0.875rem;
+  font-size: 1rem;
   line-height: 1.55;
 }
 
@@ -697,9 +772,10 @@ html, body, #root {
 .run-block + .run-block { margin-top: 0.9rem; }
 
 .run-block-title {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--code-keyword);
   margin-bottom: 0.2rem;
@@ -747,7 +823,7 @@ html, body, #root {
 
 .run-step {
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 650;
   color: var(--text-muted);
   background: transparent;
@@ -763,7 +839,7 @@ html, body, #root {
 .run-step:hover { border-color: var(--accent-line); color: var(--text); }
 .run-step[data-done] { color: var(--text); }
 .run-step[aria-current="step"] {
-  color: var(--accent);
+  color: var(--label);   /* 8:1 on the tint over a card; --accent is 6.7:1 there */
   background: var(--accent-tint);
   border-color: var(--accent-line);
 }
@@ -771,23 +847,23 @@ html, body, #root {
 .run-step-n {
   display: inline-grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 50%;
   font-family: var(--mono);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 800;
   background: var(--bg-inline);
   color: var(--text);
 }
 .run-step[aria-current="step"] .run-step-n { background: var(--accent-fill); color: var(--on-accent); }
 
-.run-replay { padding: 0.35rem 0.9rem; font-size: 0.9375rem; }
+.run-replay { padding: 0.35rem 0.9rem; font-size: 1rem; }
 
 .run-foot {
   margin: 0;
   padding: 0.7rem 1rem;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   color: var(--text-muted);
   border-top: 1px solid var(--border);
   background: var(--bg-sidebar);

@@ -5,8 +5,8 @@
   "start_url": "/cortex-site/",
   "scope": "/cortex-site/",
   "display": "standalone",
-  "background_color": "#0f0d0b",
-  "theme_color": "#f5b041",
+  "background_color": "#17110b",
+  "theme_color": "#ffb05a",
   "lang": "en",
   "icons": [
     {

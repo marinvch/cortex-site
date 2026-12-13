@@ -75,7 +75,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                   <ListItemText
                     disableTypography
                     primary={
-                      <span style={{ fontSize: '0.975rem', fontWeight: isActive ? 700 : 500 }}>
+                      <span style={{ fontSize: '1rem', fontWeight: isActive ? 700 : 500 }}>
                         {item.label}
                       </span>
                     }

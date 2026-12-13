@@ -25,6 +25,8 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const ALLOW = new Map([
   ['plugin', "Claude Code's own /plugin command — the first install step"],
   ['reload-plugins', "Claude Code's own command that loads an updated plugin into a running session"],
+  ['ship', "Claude Code's own /ship — named on /install only to say it is not Cortex's /merge-work"],
+  ['steward', "Claude Code's own /steward — named on /install beside /ship, for the same reason"],
 ])
 
 const problems = []

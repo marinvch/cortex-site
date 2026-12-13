@@ -7,6 +7,14 @@ The vault is **optional** and lives in **its own private repository** — never 
 checkout, and never inside a product repo. It is being extracted so that Cortex itself stays purely
 the shippable context manager.
 
+If your vault is still inside a Cortex clone, move it out before 4.0.0. The script that does it is
+deprecated and is removed in that release:
+
+```bash
+bash tools/cortex-vault-extract.sh --to ~/cortex-brain          # preview, changes nothing
+bash tools/cortex-vault-extract.sh --to ~/cortex-brain --apply  # copy it out
+```
+
 The vault rituals ship in the same plugin as the codebase ones. Their descriptions cost a
 codebase-only user about 720 tokens a session.
 [ADR 0020](https://github.com/marinvch/Cortex/blob/master/docs/adr/0020-the-vault-rituals-stay-in-the-one-plugin.md)
