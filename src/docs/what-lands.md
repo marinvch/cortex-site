@@ -113,6 +113,22 @@ The verification block has no such check. Teams trim it by hand, so no compariso
 text from theirs. Its template has not changed since it shipped, and Cortex's own tests fail if it
 ever does, until someone decides how the change should reach repos that already hold the block.
 
+## Tests at task completion, a fast check before a turn ends
+
+Two loop rows put the repo's own checks on Claude Code hooks, each offered only where `/setup-repo`
+detected a command for it. A repo with neither command gets neither hook.
+
+| Row | Stamps | Runs |
+|---|---|---|
+| `task-tests` | `.claude/hooks/run-tests.sh`, merged into `.claude/settings.json` | the test command, at `TaskCompleted`. A task stays open while the tests fail. Offered when the repo has a test command that runs once and exits, never a watcher |
+| `stop-check` | `.claude/hooks/check-on-stop.sh`, merged into `.claude/settings.json` | the fast check, at `Stop`, and only when HEAD, the diff or an untracked file changed since its last check in that session. The fast check is a `typecheck` Makefile target or package.json script (`typecheck`, `type-check`, `check-types`, never one that watches), else the lint command — never the suite |
+
+`Stop` fires after every response, which is why it runs only the fast check and the suite waits for
+task completion. `/setup-repo` runs the fast check once before offering `stop-check`; a check that is
+already red is offered unticked, with its first error, because it would send every changing turn
+back. Both settings blocks are merged, never replaced, and like the other hooks merged into
+`.claude/settings.json` they are not in the stamp record.
+
 ## The agent team
 
 `/setup-repo` also offers a small team of agents, written into `.claude/agents/` and committed with the
@@ -124,7 +140,7 @@ ADR or a command's output.
 |---|---|---|
 | `architect` | turn a request into a plan: files, blast radius, the rules each must keep | no |
 | `tester` | write the failing test first, then confirm it passes | test files only, fenced by a hook |
-| `implementer` | make the agreed change, inside the planned files | yes |
+| `implementer` | make the agreed change, inside the planned files; stops after two failed attempts at the same red test | yes |
 | `reviewer` | check the change independently: run it, exercise what sits next to it, read the diff against `REVIEW.md` and the docs | no |
 | `project-manager` | acceptance criteria and the task list, offered only where a plan folder exists | plan folders, by instruction; no hook enforces it |
 
@@ -171,6 +187,11 @@ Only once you answer "team" does the session load the `team` skill:
 The session passes work between the agents and edits nothing itself: a change the review calls for
 goes back through the Implementer and then the Reviewer. Nothing is committed, pushed or merged
 unless you ask.
+
+**Two attempts is the Implementer's limit.** When the same test is still red after its second
+change, it stops and returns the red output, its last diff and what each attempt tried — a third try
+at the same failure is a loop. The session puts that to you and runs nothing further until you
+decide. The Tester reports red with the output, as it reports green, and leaves its test as it is.
 
 ### What the fence does not cover
 

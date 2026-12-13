@@ -8,10 +8,12 @@ project or an empty one.
 The first two lines add the marketplace and install the plugin. The third, `/setup-repo`, runs
 **inside the repo you want it to serve**.
 
-**Used Cortex before 3.0.0?** Every ritual now has a plain name for the job it does, and the old
-commands no longer exist.
+**Used Cortex before 3.0.0?** Every ritual now has a plain name for the job it does.
 [docs/renamed-rituals.md](https://github.com/marinvch/Cortex/blob/master/docs/renamed-rituals.md)
-maps every old name to its new one.
+maps every old name to its new one. One old name still answers, but not with Cortex: Cortex's old
+`/ship` is now `/merge-work`, and on current Claude Code typing `/ship` runs Claude Code's own
+command, which does a different job. **`/merge-work` is not Claude Code's `/ship`**, below, says how
+they differ.
 
 **Not a developer, or not in Claude Code?** The pages under *By role* say what each job installs:
 the plugin for [developers](#/for-developers), [team leads](#/for-team-leads) and [QA](#/for-qa),
@@ -125,19 +127,81 @@ git push origin HEAD vX.Y.Z
 before. The stamp record's "older plugin" check compares against the `VERSION` of the plugin that
 is running, which is your fork's.
 
+### A private copy
+
+GitHub keeps a fork of a public repository public, so a fork cannot be the private copy an
+organisation or a homelab usually wants. Make a private repository instead, push Cortex into it,
+and keep Cortex as a second remote named `upstream`:
+
+```bash
+git clone https://github.com/marinvch/Cortex.git cortex
+cd cortex
+git remote rename origin upstream
+git remote add origin <the URL of your empty private repository>
+git push origin master --tags
+```
+
+From there it is the same as a fork. Set the source to the private repository, as above, and take
+each upstream release with the four commands above. The `git remote add upstream` line is already
+done.
+
+Two things differ from a public source:
+
+- Everyone who installs the plugin from it needs read access to the private repository.
+- A stamped `cortex-review.yml` fetches Cortex with a plain `git clone` of the source URL, and
+  passes no credential. A CI runner that cannot read the private repository fails at that step, so
+  give the runner read access to it, or leave the workflow out.
+
+## `/merge-work` is not Claude Code's `/ship`
+
+Claude Code bundles its own `/ship` and `/steward` where they are available
+([its /ship page](https://code.claude.com/docs/en/ship-command), as read in December 2026).
+Neither is part of Cortex, and neither does what `/merge-work` does:
+
+- **Claude Code's `/ship`** gets the current branch onto a pull request (pushing it, and on the
+  default branch creating a new one first), reviews it, then tends it — CI failures, conflicts,
+  review comments — until it is merged or closed. It is blocked from merging on its own and leaves
+  the merge to you.
+- **Claude Code's `/steward`** tends the open pull request of the current branch the same way,
+  without reviewing it first, and leaves the merge to you as well.
+- **Cortex's `/merge-work`** judges finished work against the repo's own docs, works out the order
+  several pull requests can merge in without stranding any, says that order and why, merges them one
+  at a time, and deletes the branches that are merged.
+
+Use `/ship` to get one branch to a reviewed pull request. Use `/merge-work` when there is finished
+work to land and clean up.
+
 ## Other agents
 
 Cortex's output is plain markdown. `CLAUDE.md` and `GEMINI.md` are one-line shims pointing at the
 same root `AGENTS.md`, and the rituals are plain `SKILL.md` files — name one to any AI tool and it
 can follow it.
 
-The live brain works the same from Copilot, Gemini CLI and Codex.
-`node tools/cortex-setup.mjs --agents copilot,gemini,codex` prints where it would register the
-Cortex MCP server in each agent's own config — `.vscode/mcp.json` and `.gemini/settings.json` at
-project scope, to commit once; `~/.codex/config.toml` at user scope, because Codex expands no
-variables — and writes only with `--write`. Claude Code needs nothing: the plugin starts the
-server. It never replaces an existing `cortex` entry, and it also adds
-`.github/copilot-instructions.md` and the `GEMINI.md` shim when they are missing.
+The live brain works the same from Copilot, Gemini CLI and Codex. When `/setup-repo` sees Copilot
+or Gemini CLI in a repo — their folders, or an instruction file with text of its own, not only a
+pointer at `AGENTS.md` — it offers an `other-agents` row that registers the Cortex MCP server in
+each agent's own config. It names Codex and Cursor on that row when it sees them, but neither opens
+the row alone.
+
+| Agent | Where the server goes | Scope |
+|---|---|---|
+| GitHub Copilot in VS Code | `.vscode/mcp.json` | project — commit it |
+| Gemini CLI | `.gemini/settings.json` | project — commit it |
+| OpenAI Codex | `~/.codex/config.toml` (or `$CODEX_HOME`) | user — Codex expands no variables, so the row gives the line each developer runs on their own machine |
+| Claude Code | nothing: the Cortex plugin starts the server | plugin |
+
+The committed files start `${CORTEX_HOME}/mcp/server.js`, so each developer sets `CORTEX_HOME` once
+to their Cortex checkout. An entry named `cortex` already in a file is left as it is, and a file that
+does not parse is refused, so nothing is written. The Copilot cloud coding agent reads MCP servers
+from the repository's settings on github.com, not from a file, and the row says so. The setup also
+adds `.github/copilot-instructions.md` and the `GEMINI.md` shim when they are missing.
+
+To run the same plan by hand, from the repo, with a clone of Cortex:
+
+```bash
+node /path/to/cortex/tools/cortex-setup.mjs --agents copilot,gemini,codex          # the plan; writes nothing
+node /path/to/cortex/tools/cortex-setup.mjs --agents copilot,gemini,codex --write  # write it
+```
 
 ## Next
 
