@@ -60,7 +60,44 @@ const features: Feature[] = [
   },
 ]
 
-const steps = [ritual('setup-repo'), ritual('resume-work'), ritual('review-change'), ritual('end-of-day-summary')]
+// The five the Cortex README names as "the rituals you will use most", in its order.
+const steps = [
+  ritual('setup-repo'),
+  ritual('resume-work'),
+  ritual('change-impact'),
+  ritual('review-change'),
+  ritual('merge-work'),
+]
+
+// The numbers on the hero, read from site-facts.json and laid out like Cortex View's vitals.
+const stats: { label: string; value: string; small?: string }[] = [
+  { label: 'Version', value: facts.version },
+  { label: 'Rituals', value: String(facts.rituals.length), small: 'SKILL.md files' },
+  { label: 'MCP tools', value: String(facts.mcpTools.length), small: 'no dependencies' },
+  { label: 'Node', value: facts.node.replace(/^>=\s*/, ''), small: facts.node.startsWith('>=') ? 'or newer' : undefined },
+]
+
+interface Start { who: string; what: ReactNode }
+
+// README "Where to start, by role", shortened to one line each with the page that carries the rest.
+const starts: Start[] = [
+  {
+    who: 'A solo developer with a legacy repo',
+    what: <>Run <code>/setup-repo</code> and read the findings before you pick. Then <Link to="/sequence">the sequence</Link>.</>,
+  },
+  {
+    who: 'A team with mixed agents — Claude, Copilot, Gemini CLI, Codex',
+    what: <>The lead runs <code>/create-team</code> once and each repo runs <code>/join-team</code>. <Link to="/install">Other agents</Link> covers the rest.</>,
+  },
+  {
+    who: 'An organisation that needs a private copy',
+    what: <>Host Cortex in a private repository with this one as <code>upstream</code>. <Link to="/install">A private copy</Link> has the commands.</>,
+  },
+  {
+    who: 'A product owner or business analyst',
+    what: <>No Claude Code needed: install the <Link to="/for-product-owners">po</Link> or <Link to="/for-business-analysts">ba</Link> role pack.</>,
+  },
+]
 
 export default function Home() {
   const [copied, setCopied] = useState(false)
@@ -84,7 +121,7 @@ export default function Home() {
       <section className="hero">
         <div className="hero-badge">
           <span className="hero-badge-dot" aria-hidden="true" />
-          v{facts.version} · Claude plugin · Node {facts.node}
+          Claude plugin · open source
         </div>
 
         <h1>
@@ -96,6 +133,18 @@ export default function Home() {
           context layer every developer’s agent reads: a small root brief, scoped briefs where they
           are earned, a domain glossary, decisions, and a shared memory committed with the code.
         </p>
+
+        <dl className="stats" aria-label="Cortex at a glance">
+          {stats.map(s => (
+            <div key={s.label} className="stat">
+              <dt>{s.label}</dt>
+              <dd>
+                {s.value}
+                {s.small && <small>{s.small}</small>}
+              </dd>
+            </div>
+          ))}
+        </dl>
 
         <p className="section-title">One run</p>
         <Suspense fallback={<div className="run-placeholder" aria-hidden="true" />}>
@@ -148,8 +197,26 @@ export default function Home() {
       </section>
 
       <section className="section">
-        <p className="section-title">The loop</p>
-        <h2>Four commands carry most of it</h2>
+        <p className="section-title">Who it is for</p>
+        <h2>One map, whoever reads it</h2>
+        <ul className="audience">
+          <li>A developer handed a codebase they did not write, who wants an agent that knows it from the first prompt.</li>
+          <li>A team whose developers use different agents, and want all of them to read one map.</li>
+          <li>A product owner or business analyst who needs a plain status traced to the code.</li>
+        </ul>
+        <dl className="starts">
+          {starts.map(s => (
+            <div key={s.who} className="start">
+              <dt>{s.who}</dt>
+              <dd>{s.what}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="section">
+        <p className="section-title">The rituals you will use most</p>
+        <h2>Five of {facts.rituals.length} carry most of it</h2>
         <ol className="steps">
           {steps.map(s => (
             <li key={s.name}>
@@ -160,6 +227,8 @@ export default function Home() {
         </ol>
         <p style={{ marginTop: '1.25rem', fontSize: '1.05rem' }}>
           The whole order, and when to skip a step, is on <Link to="/sequence" style={{ color: 'var(--accent)', fontWeight: 700 }}>the sequence</Link>.
+          Every ritual is on <Link to="/rituals" style={{ color: 'var(--accent)', fontWeight: 700 }}>Rituals</Link>.
+          When you do not know which one you want, that is <code>/resume-work</code>.
         </p>
       </section>
     </div>
