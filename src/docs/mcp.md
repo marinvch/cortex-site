@@ -62,6 +62,8 @@ and `mcp/ai-os.js` still work through 3.x and are removed in 4.0.0.
 | `cortex graph stats\|node\|neighbors\|cluster\|hubs\|bridges\|path` | this repo's import graph, from its Cortex index; writes nothing | an index |
 | `cortex graph callers\|callees\|defines` | its functions and calls; writes nothing | an index, the parser add-on |
 | `cortex graph story\|stories-for\|risk` | the team's stories, traced to code through the team-brain | a root, a team |
+| `cortex check` | compare what Cortex stamped and merged into `--target` (default the current directory) with what this release delivers; `matches` exits 0, a difference 1, no record 2. Read-only | a checkout |
+| `cortex remove` | print what removal would delete and revert in `--target`; `--write` does it. Exit 1 when anything is kept | a checkout |
 | `cortex digest` | append a git digest to a file | nothing |
 | `cortex catch-up` | notes and history since a date | a repo or a vault |
 

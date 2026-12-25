@@ -10,7 +10,7 @@ docs/adr/             decisions, created lazily (adr/ when docs/ is a published 
 <area>/AGENTS.md      scoped leaves, only where you accepted one
 REVIEW.md             what a review of this repo checks
 intent/               where a change starts: intent → spec → plan
-.claude/              the verifier or the agent team, hooks, skills that fit the stack
+.claude/              the verifier or the agent team, hooks, deny and allow rules, skills that fit the stack
 .github/workflows/    cortex-review.yml (advisory PR review) · agent-evals.yml
 .cortex/
   index/              generated, gitignored
@@ -23,6 +23,8 @@ intent/               where a change starts: intent → spec → plan
                       is asked about once, and again only when a release changes its text
   agents.json         COMMITTED — what you answered about an agent already in the repo (which
                       role it plays, or none), so it is asked once
+  edits.json          COMMITTED — what Cortex added inside a file your team also writes
+                      (.gitignore, .claude/settings.json, CLAUDE.md), so removal can take it out
 ```
 
 Nothing above appears until you choose it. `/setup-repo` indexes and reports
@@ -32,6 +34,30 @@ The files Cortex stamps into your repository are yours: they are granted to you 
 attribution and no notice is required, and Cortex adds no licence header to them. Every ritual is
 written in Cortex's own words; the only third-party text Cortex ships is the short quotations of
 Anthropic's documentation it checks its rules against.
+
+## Checking a delivery, and taking it out
+
+`cortex check --target <checkout>` compares what Cortex stamped and merged with what the running
+release delivers. It prints `matches`, or each file that differs and how, and writes nothing. An
+install from before 3.3.0 merged lines into shared files without recording them, so it never gets
+`matches`, and `check` says so.
+
+`cortex remove --target <checkout>` prints what it would take out. Add `--write` to do it:
+
+| What it finds | What it does |
+|---|---|
+| a stamped file exactly as Cortex wrote it | deletes it |
+| a shared file exactly as Cortex last left it | gives it back the bytes it had before, or deletes it if Cortex created it |
+| the generated `.cortex/` directories and Cortex's records | deletes them |
+| a stamped file your team edited, or one adopted from an older install | keeps it and says why |
+| a shared file changed since | keeps it and lists the lines Cortex added, for you to take out |
+| a hook script that a file which stays still runs, and `.cortex/memory/` | keeps them |
+
+Run it again after deciding: the records keep just what was kept. What a ritual's model wrote, such
+as `AGENTS.md`, `CONTEXT.md` and skills, is in no record and is left for you. So are the hook blocks
+`/setup-repo` merges into `.claude/settings.json`: after an install that includes them, `remove` keeps
+that file whole, with the scripts it runs. Both commands are in the
+[`cortex` CLI](#/mcp), and need no team brain.
 
 ## Why memory is committed
 
@@ -97,8 +123,8 @@ Once the record is written, `/setup-repo` says how many there are and asks wheth
 now or on the next run; either way no adopted file changes without its own answer. The agent team's
 files are recorded too: its agents, the Tester's fence script and the `team` skill. The `CLAUDE.md`
 verification block, the team's section in `CLAUDE.md` and the hooks merged into
-`.claude/settings.json` sit inside files your team also writes, so they are not in the record. The
-two `CLAUDE.md` blocks are appended in the line endings the file already has, so a CRLF checkout is
+`.claude/settings.json` sit inside files your team also writes, so they are not in this record. What
+a Cortex command adds inside such a file is recorded in `.cortex/edits.json` instead. The two `CLAUDE.md` blocks are appended in the line endings the file already has, so a CRLF checkout is
 not left with both kinds, and a block whose heading is already there is refused.
 
 The team's section is checked another way: a re-run compares it with every version of it Cortex has
@@ -128,6 +154,56 @@ task completion. `/setup-repo` runs the fast check once before offering `stop-ch
 already red is offered unticked, with its first error, because it would send every changing turn
 back. Both settings blocks are merged, never replaced, and like the other hooks merged into
 `.claude/settings.json` they are not in the stamp record.
+
+## Guards
+
+The `guards` row asks one question about each command an unattended session might run: if Claude gets
+it wrong once, can you take it back? On a yes, `node index/cortex-guards.mjs . --write` adds deny rules
+to `permissions.deny` in `.claude/settings.json` and keeps every other key. They cover:
+
+- a read of `.env` and `.env.*`, with `.env.example`, `.env.sample` and `.env.template` left readable;
+- `git push --force`, `git reset --hard` and `git clean -f`;
+- `rm -rf` of `/`, `~`, `.`, `..` and `.git`. `rm -rf node_modules` still runs;
+- the stack's own reset, where one is detected: `prisma migrate reset`, `terraform destroy`,
+  `rails db:drop` and `db:reset`, `manage.py flush`.
+
+Claude Code evaluates deny rules before ask and allow rules, so no allow rule lets one of these
+through. But a deny rule matches the command as written, and `git -C . push --force` gets past it. It
+is not a security boundary.
+
+A second layer is its own yes or no, unticked. `--hook` stamps `.claude/hooks/guard-irreversible.sh`,
+which reads every word of a Bash command and refuses the same actions however they are spelled. It has
+three costs:
+
+- A command that only mentions one of these actions, such as a commit message, is refused too.
+- **A `/ship` or `/steward` watch does not start in the repo while the hook is there.** The deny rules
+  do not have this cost.
+- It does not cover the PowerShell tool, or a script Claude writes first and then runs. The sandbox is
+  the boundary for those.
+
+## Safe to run
+
+The `safe-to-run` row makes the list of commands Claude may run without asking explicit, reviewed and
+kept in the repo. It proposes only commands the repo itself defines: `package.json` scripts and Makefile
+targets for test, lint, build, typecheck and format, and the standard commands of tox, nox, pytest,
+ruff, Cargo, Go, Maven and Gradle. A script that starts a watcher is left out.
+
+`node index/cortex-safe-to-run.mjs .` prints the list, with what each command runs, and writes nothing.
+You strike what you do not want, and `--write --drop "<command>,..."` writes the rest twice: as a
+`### Safe to run` list in `CLAUDE.md`, and as one exact `Bash(<command>)` entry each in
+`permissions.allow`. It never writes a wildcard, a shell or a runner such as `npx`, and it never touches
+`deny` or `ask`.
+
+**You approve what the command runs, not its name.** A command whose script a deny rule would match, or
+that pipes into a shell or runs `curl`, `rm -rf`, `push` or `sudo`, is flagged and not written unless
+you keep it by name. Cortex re-reads the scripts on every run. Between runs nothing checks, so review a
+change to a listed script as you would a change to `.claude/settings.json`.
+
+Take a command off by deleting its line, or with `--drop`. The next `--write` removes its allow entry.
+
+A log of refusals is its own yes or no, unticked. `--log` stamps `.claude/hooks/log-refusal.sh`, which
+writes each command auto mode refused, and the reason, to `.cortex/refusals.log`. The file is gitignored
+and stays on your machine.
 
 ## The agent team
 

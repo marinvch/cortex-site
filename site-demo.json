@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "3.2.0",
+  "version": "3.3.0",
   "scenarios": [
     {
       "id": "new",
@@ -33,7 +33,7 @@
       "loop": {
         "greenfield": true,
         "served": 0,
-        "total": 3,
+        "total": 4,
         "stages": [
           "plan",
           "design",
@@ -66,6 +66,20 @@
               "AGENTS.md",
               "CLAUDE.md",
               "GEMINI.md"
+            ]
+          },
+          {
+            "id": "guards",
+            "stage": "build",
+            "status": "missing",
+            "title": "Guards — deny rules for actions that cannot be undone, and a hook on request",
+            "why": "a force push, git reset --hard, git clean -f and rm -rf cannot be undone, and .claude/settings.json denies 0 of the 17 entries that stop them",
+            "needs": [
+              ".claude/settings.json that parses as JSON — Cortex merges into it and never overwrites it"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/guard-irreversible.sh"
             ]
           },
           {
@@ -270,7 +284,7 @@
       "loop": {
         "greenfield": false,
         "served": 0,
-        "total": 9,
+        "total": 11,
         "stages": [
           "plan",
           "design",
@@ -331,6 +345,32 @@
             "paths": [
               ".claude/settings.json",
               ".claude/hooks/check-on-stop.sh"
+            ]
+          },
+          {
+            "id": "guards",
+            "stage": "build",
+            "status": "missing",
+            "title": "Guards — deny rules for actions that cannot be undone, and a hook on request",
+            "why": "a force push, git reset --hard, git clean -f and rm -rf cannot be undone, and .claude/settings.json denies 0 of the 17 entries that stop them",
+            "needs": [
+              ".claude/settings.json that parses as JSON — Cortex merges into it and never overwrites it"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/guard-irreversible.sh"
+            ]
+          },
+          {
+            "id": "safe-to-run",
+            "stage": "build",
+            "status": "missing",
+            "title": "Safe to run — the commands this repo defines, allowed without asking, and a refusal log on request",
+            "why": "this repo defines npm test, npm run lint, and nothing says Claude may run them without asking",
+            "needs": [],
+            "paths": [
+              "CLAUDE.md#Safe to run",
+              ".claude/settings.json"
             ]
           },
           {
@@ -502,7 +542,7 @@
       "loop": {
         "greenfield": false,
         "served": 0,
-        "total": 10,
+        "total": 12,
         "stages": [
           "plan",
           "design",
@@ -563,6 +603,32 @@
             "paths": [
               ".claude/settings.json",
               ".claude/hooks/check-on-stop.sh"
+            ]
+          },
+          {
+            "id": "guards",
+            "stage": "build",
+            "status": "missing",
+            "title": "Guards — deny rules for actions that cannot be undone, and a hook on request",
+            "why": "a force push, git reset --hard, git clean -f and rm -rf cannot be undone, and .claude/settings.json denies 0 of the 17 entries that stop them",
+            "needs": [
+              ".claude/settings.json that parses as JSON — Cortex merges into it and never overwrites it"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/guard-irreversible.sh"
+            ]
+          },
+          {
+            "id": "safe-to-run",
+            "stage": "build",
+            "status": "missing",
+            "title": "Safe to run — the commands this repo defines, allowed without asking, and a refusal log on request",
+            "why": "this repo defines npm test, npm run lint, and nothing says Claude may run them without asking",
+            "needs": [],
+            "paths": [
+              "CLAUDE.md#Safe to run",
+              ".claude/settings.json"
             ]
           },
           {

@@ -21,6 +21,9 @@ prevent has already been made once.
   the root calls that function and never reads either variable itself, docs and examples use
   `CORTEX_ROOT`, and a test that starts the server or the CLI sets or clears **both**, because a
   contributor's shell may carry either.
+- **A file the team also writes is changed only through `writeTracked`.** It writes the file and records
+  what was added in `.cortex/edits.json` as one act, and that record is the only thing `cortex remove`
+  can undo. Removal never touches a file whose hash is not the one recorded.
 - **Every ritual declares a capability floor** — `mechanical`, `judgment` or `strong`, under its
   frontmatter's `metadata:` map — so a model too weak for a ritual is told, not trusted. Its
   `effort:` is read off that floor, not chosen again: `low` for `mechanical`, `high` for `strong`.
