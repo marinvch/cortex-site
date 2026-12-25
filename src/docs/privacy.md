@@ -14,9 +14,12 @@ rather than sanitising it.
 
 - **The indexer, findings, View and every `index/` script** read the repo on disk and write only
   under its `.cortex/` (the first index run also appends three lines to `.gitignore`, after you
-  agree). They make no network calls and install nothing: Cortex has no runtime dependencies. Four
+  agree). They make no network calls and install nothing: Cortex has no runtime dependencies. Five
   things there are meant to be committed: `.cortex/memory/`; `.cortex/stamps.json`, the record of
-  which files Cortex stamped into the repo and from which release; `.cortex/sections.json`, which
+  which files Cortex stamped into the repo and from which release; `.cortex/edits.json`, the text
+  Cortex added inside a file your team also writes, with hashes of the file before and after, so
+  `cortex remove` can take it out. It holds Cortex's own lines, not yours, with one exception: an allow
+  entry `safe-to-run` took out, which you may have written word for word. Then `.cortex/sections.json`, which
   `CLAUDE.md` sections your team edited and kept; and `.cortex/agents.json`, what you answered
   about the agents the repo already had.
 - **`node tools/cortex-parsers.mjs install` is the one Cortex command that downloads code**, and
@@ -25,7 +28,7 @@ rather than sanitising it.
   lock, and writes only under `~/.cortex/parsers/`. On `work` the registry must be an approved
   destination. Indexing never fetches anything, with the add-on or without it.
   [ADR 0029](https://github.com/marinvch/Cortex/blob/master/docs/adr/0029-code-parsers-are-an-add-on-the-user-installs.md).
-- **Three scripts write outside `.cortex/`**, and `/setup-repo` runs each only on what you confirmed:
+- **These scripts write outside `.cortex/`**, and `/setup-repo` runs each only on what you confirmed:
   - `cortex-stamps.mjs stamp` writes one file you confirmed, from a template, and records it. It
     refuses to write over a file it did not record, or one edited since, unless you said to.
   - `cortex-stamps.mjs update` rewrites only a file Cortex stamped that nobody has touched since,
@@ -35,6 +38,16 @@ rather than sanitising it.
     `.claude/settings.json`, creating the file if there is none, and leaves every other key as it
     was. It refuses a file that does not parse as JSON. `--auto-update`, a separate choice, also
     writes `"autoUpdate": true` on a `cortex` entry it adds, and never changes one already there.
+  - `cortex-guards.mjs --write` adds deny rules to `permissions.deny` in `.claude/settings.json` and
+    leaves every other key as it was. It refuses a file that does not parse as JSON. `--hook`, a
+    separate choice, also stamps `.claude/hooks/guard-irreversible.sh` and adds the hook that runs it.
+  - `cortex-safe-to-run.mjs --write` adds a `### Safe to run` list to the `## Verifying your work`
+    section of `CLAUDE.md`, and the same commands to `permissions.allow` in `.claude/settings.json`. A
+    command taken off the list later loses its own entry, and no other entry is removed. `--log`, a
+    separate choice, stamps a hook that writes each refused command and auto mode's reason to
+    `.cortex/refusals.log`. That log is gitignored, stays on your machine, and nothing reads it but you.
+  - `cortex remove --write` deletes what Cortex stamped and takes its lines out of shared files, and
+    only where they are exactly as Cortex left them. Without `--write` it prints the plan.
   - `cortex-section.mjs --append CLAUDE.md --from <file>` adds a block to the end of a markdown
     file in the repo, in that file's own line endings, and changes nothing already in it.
   - `cortex-section.mjs --replace team` rewrites the `## Working as a team` section of `CLAUDE.md`,
