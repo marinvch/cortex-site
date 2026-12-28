@@ -25,6 +25,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const ALLOW = new Map([
   ['plugin', "Claude Code's own /plugin command — the first install step"],
   ['reload-plugins', "Claude Code's own command that loads an updated plugin into a running session"],
+  ['mcp', "Claude Code's own /mcp — shows whether the cortex server started"],
   ['ship', "Claude Code's own /ship — named on /install only to say it is not Cortex's /merge-work"],
   ['steward', "Claude Code's own /steward — named on /install beside /ship, for the same reason"],
 ])
@@ -44,6 +45,8 @@ if (facts.schema !== 1) fail(`site-facts.json schema is ${facts.schema}; this si
 if (!/^\d+\.\d+\.\d+$/.test(facts.version ?? '')) fail(`site-facts.json version "${facts.version}" is not x.y.z`)
 if (typeof facts.node !== 'string' || !facts.node) fail('site-facts.json has no node floor')
 if (!Array.isArray(facts.install?.commands) || facts.install.commands.length === 0) fail('site-facts.json has no install commands')
+// src/facts.ts splits the install block after this line: what follows is for an older Claude Code.
+if (!facts.install?.commands?.some?.(c => /^\/(cortex:)?setup-repo$/.test(c))) fail('site-facts.json install commands have no setup-repo line')
 if (!Array.isArray(facts.rituals) || facts.rituals.length === 0) fail('site-facts.json has no rituals')
 if (!Array.isArray(facts.mcpTools) || facts.mcpTools.length === 0) fail('site-facts.json has no MCP tools')
 for (const r of facts.rituals ?? []) {

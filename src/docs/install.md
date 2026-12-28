@@ -5,8 +5,22 @@ project or an empty one.
 
 {{install}}
 
-The first two lines add the marketplace and install the plugin. The third, `/setup-repo`, runs
-**inside the repo you want it to serve**.
+Start Claude Code in your repository and type these at its prompt, one at a time. The first installs
+the plugin, once per machine; if it opens the plugin's details, choose **Install for you**, and if
+Claude Code asks you to reload, run `/reload-plugins`. The second runs **inside the repo you want it
+to serve**.
+
+An installed plugin's commands carry its name: `/cortex:setup-repo`, `/cortex:resume-work`. This site
+writes the short form, `/setup-repo`.
+
+The one-line install needs Claude Code 2.1.275 or later. On an older one, install with two commands,
+then run `/cortex:setup-repo`:
+
+{{installOlder}}
+
+**It did not work?** Run `node --version` and `git --version` in the same terminal; both must answer.
+Then `/plugin` lists what is installed and shows load errors, and `/mcp` shows whether the `cortex`
+server started.
 
 **Used Cortex before 3.0.0?** Every ritual now has a plain name for the job it does.
 [docs/renamed-rituals.md](https://github.com/marinvch/Cortex/blob/master/docs/renamed-rituals.md)
@@ -30,7 +44,12 @@ It indexes the codebase, writes **one findings report** — issues, gaps and rec
 ranked — works out which parts of the development loop the repo is missing (a verification block
 in `CLAUDE.md`, a verifier subagent, `REVIEW.md`, a PR review workflow, hooks, an `intent/` home,
 evals, control bands, [an agent team, deny rules for actions that cannot be undone, and an approved
-list of commands](#/what-lands)), and then **stops and asks once**.
+list of commands](#/what-lands)), and then **stops and asks for one confirmation**.
+
+When it is going to write the root brief, it first asks what the code cannot answer, in one message of
+at most five questions: what is off limits, what a new machine needs, what was tried and given up, what
+breaks easily, and whether it may run the test and build commands once. "Don't know" is an answer. You
+see each line as it will be committed, and what nobody answered is listed under *Open questions*.
 
 Nothing in your repo is modified until you pick what to act on. Indexing and reporting are
 read-only by construction: a different skill applies changes.
@@ -47,9 +66,30 @@ under its paths, so the one yes covers what you were told.
 | Claude Code with plugin support | Cortex ships as a plugin: skills, two subagents and an MCP server |
 | Node `{{node}}` | the indexer, the findings report, Cortex View and the MCP server are plain Node |
 | git | the index asks git which files belong to the repo, and reads history for hot spots |
+| On Windows, [Git for Windows](https://git-scm.com/downloads/win) | some rituals run a `bash` script, and so does every hook `/setup-repo` can add |
 
 **No `npm install`, no build step, no lockfile.** A plugin install clones the repository and runs
 what is there, so Cortex has no runtime dependencies at all — every script runs on a stock machine.
+
+**On Windows this holds for the whole team.** The hooks are committed, so each Windows developer of a
+repo that takes them needs Git for Windows. Without it a guard hook cannot run, and it
+[blocks every edit or shell command](#/what-lands) rather than let one through. If Git Bash is installed
+where Claude Code does not find it, set `CLAUDE_CODE_GIT_BASH_PATH` to its `bash.exe`.
+
+### Behind a company proxy
+
+Most of Cortex makes no network call. Three things do: `git`, the optional parser download, and the
+tracker calls a team can turn on. `git` follows its own settings and `HTTPS_PROXY`. The other two run in
+Node, which ignores `HTTPS_PROXY` unless you ask it to: on Node 24 or later set `NODE_USE_ENV_PROXY=1`
+beside it. Where the proxy opens TLS, point `NODE_EXTRA_CA_CERTS` at your company's PEM file.
+
+Set them in the `env` block of `~/.claude/settings.json`, which Claude Code passes to the processes it
+starts. The switch was tried with a plain HTTP proxy on one machine; HTTPS through a real company proxy
+is not tested. [The install reference](https://github.com/marinvch/Cortex/blob/master/docs/reference/install.md#behind-a-company-proxy)
+has an example, and what to do on an older Node.
+
+**Deploying to an organisation?** [For administrators](https://github.com/marinvch/Cortex/blob/master/docs/reference/administrators.md)
+covers a reviewed copy, managed settings, and what still works when MCP servers are blocked.
 
 ## Keeping it current
 
@@ -93,6 +133,16 @@ pick it. It writes `"autoUpdate": true` on the committed `cortex` entry, so ever
 Code refreshes the marketplace and updates Cortex in the background after startup. A committed value
 comes before each teammate's own `/plugin` toggle, so Cortex writes the key only on a `cortex` entry
 it is adding — an entry already in the file keeps its `autoUpdate`, whether `true`, `false` or unset.
+
+**To hold the team on one version**, pin the entry to a branch, a tag or a full commit SHA:
+
+```bash
+node index/cortex-shared-plugin.mjs . --write --ref <branch|tag|commit SHA>
+```
+
+A tag can be moved and a commit cannot. A commit pin needs Claude Code 2.1.324 or later on every
+machine, and is refused together with `--auto-update`, which would have nothing to follow. An entry
+already in the file keeps its `ref`.
 
 ### Running from your organisation's fork
 
@@ -174,9 +224,18 @@ work to land and clean up.
 
 ## Other agents
 
-Cortex's output is plain markdown. `CLAUDE.md` and `GEMINI.md` are one-line shims pointing at the
-same root `AGENTS.md`, and the rituals are plain `SKILL.md` files — name one to any AI tool and it
-can follow it.
+Cortex's output is plain markdown, so other agents can read the files it writes. The rituals are a
+Claude Code plugin, and **Claude Code is the only agent Cortex is tested with**. How the others reach the
+brief comes from their vendors' docs:
+
+| Agent | How it gets the brief | Nested briefs |
+|---|---|---|
+| Claude Code | `CLAUDE.md`, one line that imports `AGENTS.md` | through the routing table in the root brief |
+| Gemini CLI | `GEMINI.md`, one line that imports `AGENTS.md` | only if `context.fileName` in its settings lists `AGENTS.md` |
+| Codex, Cursor | reads `AGENTS.md` itself | yes |
+| GitHub Copilot | [depends on the surface](https://github.com/marinvch/Cortex/blob/master/docs/reference/team.md#which-agent-reads-what) | nearest one, where `AGENTS.md` is read |
+
+To check yours, ask it a question only `AGENTS.md` answers.
 
 The live brain works the same from Copilot, Gemini CLI and Codex. When `/setup-repo` sees Copilot
 or Gemini CLI in a repo — their folders, or an instruction file with text of its own, not only a

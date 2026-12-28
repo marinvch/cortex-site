@@ -12,6 +12,7 @@ REVIEW.md             what a review of this repo checks
 intent/               where a change starts: intent → spec → plan
 .claude/              the verifier or the agent team, hooks, deny and allow rules, skills that fit the stack
 .github/workflows/    cortex-review.yml (advisory PR review) · agent-evals.yml
+.github/pull_request_template.md   a section on how the change was made, if you take it
 .cortex/
   index/              generated, gitignored
   findings/           generated, gitignored
@@ -23,6 +24,7 @@ intent/               where a change starts: intent → spec → plan
                       is asked about once, and again only when a release changes its text
   agents.json         COMMITTED — what you answered about an agent already in the repo (which
                       role it plays, or none), so it is asked once
+  impossible/         committed or private, as you answer — tasks an agent could not finish
   edits.json          COMMITTED — what Cortex added inside a file your team also writes
                       (.gitignore, .claude/settings.json, CLAUDE.md), so removal can take it out
 ```
@@ -83,6 +85,9 @@ Two costs are accepted. The same person on two machines, or two people whose nam
 slug, share one file and can conflict as before; setting `CORTEX_AUTHOR` ends it. And a Cortex older
 than 2.41.43 does not read the day directories, so a developer on one sees fewer entries, never
 wrong ones, until they update.
+
+**An entry is shared only once it is committed.** Commit `.cortex/memory/` before a git worktree is
+removed, because removing the worktree deletes uncommitted entries for good.
 
 | Rejected option | Why not |
 |---|---|
@@ -164,6 +169,9 @@ to `permissions.deny` in `.claude/settings.json` and keeps every other key. They
 - a read of `.env` and `.env.*`, with `.env.example`, `.env.sample` and `.env.template` left readable;
 - `git push --force`, `git reset --hard` and `git clean -f`;
 - `rm -rf` of `/`, `~`, `.`, `..` and `.git`. `rm -rf node_modules` still runs;
+- the same actions in the PowerShell tool, `Remove-Item` included, because a Bash rule does not cover it;
+- `delete_repository` and `delete_file` on any MCP server, because an MCP tool is neither Bash nor
+  PowerShell. If a file server of your own needs its `delete_file`, delete that line;
 - the stack's own reset, where one is detected: `prisma migrate reset`, `terraform destroy`,
   `rails db:drop` and `db:reset`, `manage.py flush`.
 
@@ -171,15 +179,54 @@ Claude Code evaluates deny rules before ask and allow rules, so no allow rule le
 through. But a deny rule matches the command as written, and `git -C . push --force` gets past it. It
 is not a security boundary.
 
+**Updating from 3.3.0 on Windows:** that release wrote Bash rules only, which made Claude Code turn the
+PowerShell tool off. The PowerShell rules bring it back where it is on by default. To keep it off, set
+`CLAUDE_CODE_USE_POWERSHELL_TOOL=0`. A repo stamped by 3.3.0 shows the `guards` row as open again.
+
+Merging, pushing files and starting a workflow through GitHub's MCP server are ordinary work, so they
+are a yes or no of their own, unticked: `--ask-mcp` makes Claude Code ask before each. A session nobody
+is watching waits there, and a `claude -p` run is refused the call.
+
 A second layer is its own yes or no, unticked. `--hook` stamps `.claude/hooks/guard-irreversible.sh`,
-which reads every word of a Bash command and refuses the same actions however they are spelled. It has
-three costs:
+which reads every word of a Bash or PowerShell command and refuses the same actions however they are
+spelled. It has these costs and gaps:
 
 - A command that only mentions one of these actions, such as a commit message, is refused too.
 - **A `/ship` or `/steward` watch does not start in the repo while the hook is there.** The deny rules
   do not have this cost.
-- It does not cover the PowerShell tool, or a script Claude writes first and then runs. The sandbox is
-  the boundary for those.
+- **On Windows it needs Git Bash**, on the machine of everyone who opens the repo. Without it every shell
+  call is blocked.
+- It does not see an MCP tool, a script Claude writes first and then runs, or a delete that walks the
+  tree another way, such as `find . -delete`. The sandbox is the boundary for those on macOS, Linux and
+  WSL2. It does not run on native Windows: use WSL2, a container or a VM there.
+
+### Hooks on Windows
+
+Every hook `/setup-repo` stamps is a Bash script, and the settings that run it are committed, so they reach
+each teammate. Without Git Bash, Claude Code runs a hook in PowerShell, where it fails:
+
+| Hook | Windows without Git Bash |
+|---|---|
+| the guard | every Bash and PowerShell call is blocked |
+| protected paths, and the Tester's fence | every edit is blocked |
+| tests at task completion, the check at the end of a turn | not run, and nothing is blocked |
+| formatting, the refusal log | not run |
+
+So **Git for Windows is a requirement for every Windows developer of a repo that takes these hooks**. On a
+Windows machine with no Git Bash, Cortex does not offer the hooks. A teammate who is blocked installs
+[Git for Windows](https://git-scm.com/downloads/win) and starts a new session. To open the repo once
+without its hooks, put `"disableAllHooks": true` in `.claude/settings.local.json`.
+
+### Where the guards hold
+
+Deny rules and hooks live in `.claude/settings.json`, so they hold only in a session that reads it. They
+do **not** hold in an Anthropic-hosted cloud session with several repos, a cloud thread in a Claude
+project, or Claude Tag. Hooks also do not run under `claude --bare`, or when your organisation allows only
+managed hooks. [The full table](https://github.com/marinvch/Cortex/blob/master/docs/reference/what-lands.md#where-the-guards-hold)
+is in the Cortex docs.
+
+**Put a limit that must always hold on the git host**: branch protection that refuses force pushes and
+requires a pull request, and required checks for the tests.
 
 ## Safe to run
 
@@ -190,8 +237,8 @@ ruff, Cargo, Go, Maven and Gradle. A script that starts a watcher is left out.
 
 `node index/cortex-safe-to-run.mjs .` prints the list, with what each command runs, and writes nothing.
 You strike what you do not want, and `--write --drop "<command>,..."` writes the rest twice: as a
-`### Safe to run` list in `CLAUDE.md`, and as one exact `Bash(<command>)` entry each in
-`permissions.allow`. It never writes a wildcard, a shell or a runner such as `npx`, and it never touches
+`### Safe to run` list in `CLAUDE.md`, and as exact `Bash(<command>)` and `PowerShell(<command>)` entries
+in `permissions.allow`. It never writes a wildcard, a shell or a runner such as `npx`, and it never touches
 `deny` or `ask`.
 
 **You approve what the command runs, not its name.** A command whose script a deny rule would match, or
@@ -199,11 +246,33 @@ that pipes into a shell or runs `curl`, `rm -rf`, `push` or `sudo`, is flagged a
 you keep it by name. Cortex re-reads the scripts on every run. Between runs nothing checks, so review a
 change to a listed script as you would a change to `.claude/settings.json`.
 
-Take a command off by deleting its line, or with `--drop`. The next `--write` removes its allow entry.
+Take a command off by deleting its line, or with `--drop`. The next `--write` removes its allow entries.
+
+The list needs a trusted folder, so an Anthropic-hosted cloud session, and `claude -p` in a folder nobody
+trusted, ignore it and the commands ask there. With `autoMode.classifyAllShell` set, auto mode suspends it
+too.
 
 A log of refusals is its own yes or no, unticked. `--log` stamps `.claude/hooks/log-refusal.sh`, which
 writes each command auto mode refused, and the reason, to `.cortex/refusals.log`. The file is gitignored
 and stays on your machine.
+
+## The pull request review
+
+`cortex-review.yml` reads each pull request against the repo's own documents, cites the lines that name
+what the change touched, and passes. It uses no model and no API key. Two repository variables change
+that:
+
+- `CORTEX_REVIEW_BLOCKING` set to `true` fails a pull request that leaves a document naming a path git
+  recorded as moved.
+- `CORTEX_REVIEW_MONTHLY` set to `true` also reads the whole repo on the first of each month, lists each
+  broken citation by file and line, and fails when it finds one, so that GitHub tells someone.
+
+## Risk tiers
+
+A `## Risk tiers` table in the root `AGENTS.md` lets the team give paths a tier: 1, 2 or 3. A change has the
+highest tier it touches, and a path in no row is tier 1. The tier says **who should review** the change,
+as `REVIEW.md` sets out. It never fails a check, and no model infers it. `/setup-repo` proposes only rows it can
+cite evidence for, and writes the table on a yes of its own.
 
 ## The agent team
 
@@ -242,6 +311,10 @@ delegates nothing until you answer. It asks even when the recommendation is a si
 even when you told it to just do it. The sizing thresholds are provisional: they were set from four
 repos' commit history and are not yet measured against outcomes. It recommends; you decide.
 
+A repo can choose to skip the question when the answer is clear. `/setup-repo` offers that as its own
+unticked line and adds one section to `CLAUDE.md`. The session then takes a confident recommendation, says
+which it chose and why, and still asks on a close call. Delete the section to take it back.
+
 That section changes how every later session in the repo starts, which a list of paths does not
 tell you. So the confirmation that offers the team says it under the row, in words: every later
 session stops before a code task and asks "Single agent or team?".
@@ -269,6 +342,10 @@ change, it stops and returns the red output, its last diff and what each attempt
 at the same failure is a loop. The session puts that to you and runs nothing further until you
 decide. The Tester reports red with the output, as it reports green, and leaves its test as it is.
 
+The team then offers, once, to **record the failure**: the criteria, the red test, what was tried, the
+model and a diagnosis, kept in `.cortex/impossible/`. The first one asks whether these are committed or stay
+on your machine. `/resume-work` lists the open ones and tries one again only when you ask.
+
 ### What the fence does not cover
 
 The Tester's fence is a hook in its own agent file. It is an allow-list, so an edit is refused
@@ -285,8 +362,8 @@ has limits:
   blocked. The same holds for the loop's `protected-paths.sh`. An organisation stops it with
   `allowManagedModsOnly`; a repo cannot.
 - **Teammates.** A Tester spawned as an agent-teams teammate is not documented to carry the hook.
-- **Windows without Git Bash.** Claude Code then runs hooks in PowerShell, and whether a failure
-  there still refuses the edit depends on its version. Treat Git Bash as required.
+- **Windows without Git Bash.** Claude Code then runs the hook in PowerShell, where it fails, and the
+  failure blocks every edit the hook guards. Git Bash is required.
 
 Claude Code's experimental agent teams can run the same agents as teammates. Cortex never turns that
 mode on, because it is experimental and costs far more tokens; the `team` skill says how, if you

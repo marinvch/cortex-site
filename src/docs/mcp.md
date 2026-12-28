@@ -66,6 +66,8 @@ and `mcp/ai-os.js` still work through 3.x and are removed in 4.0.0.
 | `cortex remove` | print what removal would delete and revert in `--target`; `--write` does it. Exit 1 when anything is kept | a checkout |
 | `cortex digest` | append a git digest to a file | nothing |
 | `cortex catch-up` | notes and history since a date | a repo or a vault |
+| `cortex recall <words>` | the `recall` tool's search, for a machine whose policy starts no local MCP server; `--project`, `--limit`, `--json`. Read-only | a repo or a vault |
+| `cortex fleet status\|deliver` | one tagged setup for many repositories: which version each has, and one pull request for each that is behind. It never merges. [How it works](https://github.com/marinvch/Cortex/blob/master/docs/reference/fleet.md) | a setup repository; `deliver` also needs `gh` |
 
 `setup-plugins --status` reads Claude Code's plugin registry and reports each tier as `installed`,
 `partial`, `missing` or `unknown`. It installs nothing and starts no `claude`. The three `project`
@@ -122,8 +124,8 @@ story's code is a floor: a commit that names no key is invisible to it.
   instructions — the standard prompt-injection path through a retrieval tool.
 - **A tool that publishes is gated.** Anything that commits or pushes content goes through the same
   gate as memory: the credential scan, the employer denylist on `home`, and personal data under
-  `CORTEX_PII`. A personal-data warning that does not refuse rides back on the tool result. An
-  ask's title and links are scanned with its text. A project file passes three gates before it is
+  `CORTEX_PII`. A personal-data warning that does not refuse rides back on the tool result. Every
+  argument of such a tool is scanned, not only its text. A project file passes three gates before it is
   written, in one order: valid, allowed by the profile, free of secrets. The first refusal leaves
   both repositories as they were.
 - **A tracker is reached only when the team selected one, and never on `lab`.** Every text sent to
@@ -133,6 +135,9 @@ story's code is a floor: a commit that names no key is invisible to it.
 - **On `work`, nothing leaves except to an approved destination.** Every push, pull, clone and
   tracker request is checked against the company's list before it starts; a refused push keeps the
   local commit and says why. See [Privacy](#/privacy).
+- **A tool says whether it only reads.** Each carries MCP's four hints, such as `readOnlyHint`, so a
+  client can decide what to run without asking. A tool that pulls the team-brain is not marked
+  read-only.
 - **Results are capped.** Every tool result is held to a size an agent can read in full; an
   oversized result comes back marked `truncated` with a hint to ask for less, instead of being cut
   silently.

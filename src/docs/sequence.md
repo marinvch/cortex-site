@@ -17,6 +17,9 @@ a model thinks it did last session.
 Every Cortex CLI prints the same `Next →` line when it finishes, so the sequence is never something
 you have to come back here to look up.
 
+`/resume-work` also lists what waits on a person: specs and plans built on an intent that has changed
+since, recorded failures still open, and exceptions past their review date.
+
 ## The full order
 
 | # | Command | Does | Skip it when |

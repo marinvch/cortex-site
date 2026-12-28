@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "3.3.0",
+  "version": "3.4.0",
   "scenarios": [
     {
       "id": "new",
@@ -73,7 +73,7 @@
             "stage": "build",
             "status": "missing",
             "title": "Guards — deny rules for actions that cannot be undone, and a hook on request",
-            "why": "a force push, git reset --hard, git clean -f and rm -rf cannot be undone, and .claude/settings.json denies 0 of the 17 entries that stop them",
+            "why": "a force push, git reset --hard, git clean -f and rm -rf cannot be undone, and .claude/settings.json denies 0 of the 34 entries that stop them",
             "needs": [
               ".claude/settings.json that parses as JSON — Cortex merges into it and never overwrites it"
             ],
@@ -119,7 +119,7 @@
             "title": "The verification block — how Claude checks its own work",
             "why": "greenfield, so the commands come from the interview rather than a manifest",
             "needs": [
-              "a declared build, test or lint command — the block must name real ones"
+              "a declared build, test or lint command — the block sends Claude to them"
             ],
             "paths": [
               "CLAUDE.md#Verifying your work"
@@ -243,271 +243,13 @@
       },
       "index": [
         "Indexed 7 files (50 lines), 3 imports, 1 tests",
-        "Languages: javascript 4, yaml 1, json 1, markdown 1",
+        "Languages: javascript 4, yaml 1, markdown 1, json 1",
         "Areas: 4",
         "Layers: 3 (depth 0 = foundation)",
         "Routes: 0 calls, 0 gateway routes, 1 handlers — resolve them with node index/cortex-routes.mjs",
         "Symbols: 2 definitions in 4 files, 3 calls (3 extracted, 0 inferred, 0 ambiguous), 7 not resolved — tree-sitter@9ba2e932240e36aa",
         "Wrote .cortex/index/index.json",
         "Created .cortex/ — generated artifacts live here; .cortex/memory/ is committed on purpose.",
-        "Added to .gitignore: .cortex/index/, .cortex/findings/, .cortex/view/"
-      ],
-      "findings": {
-        "counts": {
-          "high": 1,
-          "medium": 1,
-          "low": 3
-        },
-        "items": [
-          {
-            "severity": "high",
-            "title": "No agent context file"
-          },
-          {
-            "severity": "medium",
-            "title": "No CONTEXT.md glossary"
-          },
-          {
-            "severity": "low",
-            "title": "No architecture decision records"
-          },
-          {
-            "severity": "low",
-            "title": "No committed memory store"
-          },
-          {
-            "severity": "low",
-            "title": "Hot spots"
-          }
-        ]
-      },
-      "loop": {
-        "greenfield": false,
-        "served": 0,
-        "total": 11,
-        "stages": [
-          "plan",
-          "design",
-          "build",
-          "test",
-          "deploy",
-          "maintain"
-        ],
-        "rows": [
-          {
-            "id": "intent",
-            "stage": "plan",
-            "status": "missing",
-            "title": "intent/ — the home for the artifact chain",
-            "why": "an idea with no committed home is re-litigated every time it is raised",
-            "needs": [],
-            "paths": [
-              "intent/README.md",
-              "intent/TEMPLATE.md"
-            ]
-          },
-          {
-            "id": "brief",
-            "stage": "build",
-            "status": "missing",
-            "title": "The root brief — what a new joiner would need on day one",
-            "why": "Express — read from package.json",
-            "needs": [],
-            "paths": [
-              "AGENTS.md",
-              "CLAUDE.md",
-              "GEMINI.md"
-            ]
-          },
-          {
-            "id": "team",
-            "stage": "build",
-            "status": "missing",
-            "title": "The agent team — one job per agent, each role picked on its own",
-            "why": "offers: architect, implementer, tester, reviewer — each picked on its own; project-manager waits: nothing to manage yet: no plan folder (intent/, docs/specs/ or docs/plans/)",
-            "needs": [],
-            "paths": [
-              ".claude/agents/",
-              ".claude/hooks/test-paths.sh",
-              ".claude/skills/team/SKILL.md",
-              "CLAUDE.md#Working as a team"
-            ]
-          },
-          {
-            "id": "stop-check",
-            "stage": "build",
-            "status": "missing",
-            "title": "The fast check before a turn that changed code ends",
-            "why": "`npm run lint` (the lint) runs before a turn ends, and only when the turn changed HEAD, the diff or an untracked file — a turn that only answered costs nothing",
-            "needs": [
-              "a typecheck or lint command — Stop fires after every response, so it runs only a check that is fast and exits"
-            ],
-            "paths": [
-              ".claude/settings.json",
-              ".claude/hooks/check-on-stop.sh"
-            ]
-          },
-          {
-            "id": "guards",
-            "stage": "build",
-            "status": "missing",
-            "title": "Guards — deny rules for actions that cannot be undone, and a hook on request",
-            "why": "a force push, git reset --hard, git clean -f and rm -rf cannot be undone, and .claude/settings.json denies 0 of the 17 entries that stop them",
-            "needs": [
-              ".claude/settings.json that parses as JSON — Cortex merges into it and never overwrites it"
-            ],
-            "paths": [
-              ".claude/settings.json",
-              ".claude/hooks/guard-irreversible.sh"
-            ]
-          },
-          {
-            "id": "safe-to-run",
-            "stage": "build",
-            "status": "missing",
-            "title": "Safe to run — the commands this repo defines, allowed without asking, and a refusal log on request",
-            "why": "this repo defines npm test, npm run lint, and nothing says Claude may run them without asking",
-            "needs": [],
-            "paths": [
-              "CLAUDE.md#Safe to run",
-              ".claude/settings.json"
-            ]
-          },
-          {
-            "id": "verification",
-            "stage": "test",
-            "status": "missing",
-            "title": "The verification block — how Claude checks its own work",
-            "why": "test: npm test · lint: npm run lint — detected, so the block can name real commands",
-            "needs": [
-              "a declared build, test or lint command — the block must name real ones"
-            ],
-            "paths": [
-              "CLAUDE.md#Verifying your work"
-            ]
-          },
-          {
-            "id": "verifier",
-            "stage": "test",
-            "status": "missing",
-            "title": "The verifier subagent — a fresh context window that checks the work",
-            "why": "npm test — a verdict from a fresh context is not coloured by the assumptions that produced the code",
-            "needs": [
-              "a declared test or build command"
-            ],
-            "paths": [
-              ".claude/agents/verifier.md"
-            ]
-          },
-          {
-            "id": "task-tests",
-            "stage": "test",
-            "status": "missing",
-            "title": "Tests at task completion — a task stays open while they fail",
-            "why": "`npm test` runs once and exits, so it can hold a task open when it fails; it runs when the session marks a task complete, not when a subagent finishes",
-            "needs": [
-              "a test command that runs once and exits — a watch script would hold the task until the hook timed out"
-            ],
-            "paths": [
-              ".claude/settings.json",
-              ".claude/hooks/run-tests.sh"
-            ]
-          },
-          {
-            "id": "evals",
-            "stage": "test",
-            "status": "blocked",
-            "title": "evals/ — regression tests for the agent's own configuration",
-            "why": ".github/workflows is present — CLAUDE.md, skills and hooks steer the agent, so they deserve the regression testing code gets",
-            "needs": [
-              "CLAUDE.md or AGENTS.md — the configuration an eval regresses against"
-            ],
-            "paths": [
-              "evals/",
-              ".github/workflows/agent-evals.yml"
-            ]
-          },
-          {
-            "id": "review",
-            "stage": "deploy",
-            "status": "missing",
-            "title": "REVIEW.md — the review policy every PR is judged against",
-            "why": "1 generated path(s) detected (package-lock.json) — the do-not-report list can name them",
-            "needs": [
-              "code in the repo — there is nothing to write a review policy about yet"
-            ],
-            "paths": [
-              "REVIEW.md"
-            ]
-          },
-          {
-            "id": "hooks",
-            "stage": "deploy",
-            "status": "missing",
-            "title": "Hooks — the deterministic layer behind the advisory ones",
-            "why": "protected paths to block: package-lock.json",
-            "needs": [
-              "a generated path or lockfile to protect, or a declared formatter — without either, both hooks would do nothing"
-            ],
-            "paths": [
-              ".claude/settings.json"
-            ]
-          },
-          {
-            "id": "review-ci",
-            "stage": "deploy",
-            "status": "blocked",
-            "title": "cortex-review.yml — every PR read against the repo's own documents, in CI",
-            "why": ".github/workflows is here, but there is no AGENTS.md yet for a PR to be read against",
-            "needs": [
-              "AGENTS.md — the documents a pull request is reviewed against"
-            ],
-            "paths": [
-              ".github/workflows/cortex-review.yml"
-            ]
-          },
-          {
-            "id": "bands",
-            "stage": "maintain",
-            "status": "blocked",
-            "title": "bands.yaml — what closes the loop back to intent",
-            "why": "a breach with no review gate has nowhere safe to escalate, so this stays closed for now",
-            "needs": [
-              "REVIEW.md — the gate a 3σ breach escalates into"
-            ],
-            "paths": [
-              "bands.yaml"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "team",
-      "title": "A team's repo",
-      "blurb": "The same project, shared: one committed context layer for every developer's agent.",
-      "repo": {
-        "name": "shop",
-        "files": [
-          ".cortex/connector.json",
-          ".github/workflows/ci.yml",
-          "README.md",
-          "package-lock.json",
-          "package.json",
-          "src/cart.js",
-          "src/checkout.js",
-          "src/server.js",
-          "test/cart.test.js"
-        ]
-      },
-      "index": [
-        "Indexed 7 files (50 lines), 3 imports, 1 tests",
-        "Languages: javascript 4, yaml 1, json 1, markdown 1",
-        "Areas: 4",
-        "Layers: 3 (depth 0 = foundation)",
-        "Routes: 0 calls, 0 gateway routes, 1 handlers — resolve them with node index/cortex-routes.mjs",
-        "Symbols: 2 definitions in 4 files, 3 calls (3 extracted, 0 inferred, 0 ambiguous), 7 not resolved — tree-sitter@9ba2e932240e36aa",
-        "Wrote .cortex/index/index.json",
         "Added to .gitignore: .cortex/index/, .cortex/findings/, .cortex/view/"
       ],
       "findings": {
@@ -597,9 +339,7 @@
             "status": "missing",
             "title": "The fast check before a turn that changed code ends",
             "why": "`npm run lint` (the lint) runs before a turn ends, and only when the turn changed HEAD, the diff or an untracked file — a turn that only answered costs nothing",
-            "needs": [
-              "a typecheck or lint command — Stop fires after every response, so it runs only a check that is fast and exits"
-            ],
+            "needs": [],
             "paths": [
               ".claude/settings.json",
               ".claude/hooks/check-on-stop.sh"
@@ -610,7 +350,7 @@
             "stage": "build",
             "status": "missing",
             "title": "Guards — deny rules for actions that cannot be undone, and a hook on request",
-            "why": "a force push, git reset --hard, git clean -f and rm -rf cannot be undone, and .claude/settings.json denies 0 of the 17 entries that stop them",
+            "why": "a force push, git reset --hard, git clean -f and rm -rf cannot be undone, and .claude/settings.json denies 0 of the 34 entries that stop them",
             "needs": [
               ".claude/settings.json that parses as JSON — Cortex merges into it and never overwrites it"
             ],
@@ -636,9 +376,9 @@
             "stage": "test",
             "status": "missing",
             "title": "The verification block — how Claude checks its own work",
-            "why": "test: npm test · lint: npm run lint — detected, so the block can name real commands",
+            "why": "test: npm test · lint: npm run lint — detected, so there are real commands for the block to send Claude to",
             "needs": [
-              "a declared build, test or lint command — the block must name real ones"
+              "a declared build, test or lint command — the block sends Claude to them"
             ],
             "paths": [
               "CLAUDE.md#Verifying your work"
@@ -663,9 +403,7 @@
             "status": "missing",
             "title": "Tests at task completion — a task stays open while they fail",
             "why": "`npm test` runs once and exits, so it can hold a task open when it fails; it runs when the session marks a task complete, not when a subagent finishes",
-            "needs": [
-              "a test command that runs once and exits — a watch script would hold the task until the hook timed out"
-            ],
+            "needs": [],
             "paths": [
               ".claude/settings.json",
               ".claude/hooks/run-tests.sh"
@@ -699,14 +437,290 @@
             ]
           },
           {
+            "id": "pr-template",
+            "stage": "deploy",
+            "status": "missing",
+            "title": "The pull request section — how AI was used, and what a person verified",
+            "why": "no pull request template, so nothing asks whether an agent wrote the change or what a person ran",
+            "needs": [
+              "code in the repo — there is nothing to open a pull request about yet"
+            ],
+            "paths": [
+              ".github/pull_request_template.md#How this change was made"
+            ]
+          },
+          {
             "id": "hooks",
             "stage": "deploy",
             "status": "missing",
             "title": "Hooks — the deterministic layer behind the advisory ones",
             "why": "protected paths to block: package-lock.json",
+            "needs": [],
+            "paths": [
+              ".claude/settings.json"
+            ]
+          },
+          {
+            "id": "review-ci",
+            "stage": "deploy",
+            "status": "blocked",
+            "title": "cortex-review.yml — every PR read against the repo's own documents, in CI",
+            "why": ".github/workflows is here, but there is no AGENTS.md yet for a PR to be read against",
             "needs": [
-              "a generated path or lockfile to protect, or a declared formatter — without either, both hooks would do nothing"
+              "AGENTS.md — the documents a pull request is reviewed against"
             ],
+            "paths": [
+              ".github/workflows/cortex-review.yml"
+            ]
+          },
+          {
+            "id": "bands",
+            "stage": "maintain",
+            "status": "blocked",
+            "title": "bands.yaml — what closes the loop back to intent",
+            "why": "a breach with no review gate has nowhere safe to escalate, so this stays closed for now",
+            "needs": [
+              "REVIEW.md — the gate a 3σ breach escalates into"
+            ],
+            "paths": [
+              "bands.yaml"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "team",
+      "title": "A team's repo",
+      "blurb": "The same project, shared: one committed context layer for every developer's agent.",
+      "repo": {
+        "name": "shop",
+        "files": [
+          ".cortex/connector.json",
+          ".github/workflows/ci.yml",
+          "README.md",
+          "package-lock.json",
+          "package.json",
+          "src/cart.js",
+          "src/checkout.js",
+          "src/server.js",
+          "test/cart.test.js"
+        ]
+      },
+      "index": [
+        "Indexed 7 files (50 lines), 3 imports, 1 tests",
+        "Languages: javascript 4, yaml 1, markdown 1, json 1",
+        "Areas: 4",
+        "Layers: 3 (depth 0 = foundation)",
+        "Routes: 0 calls, 0 gateway routes, 1 handlers — resolve them with node index/cortex-routes.mjs",
+        "Symbols: 2 definitions in 4 files, 3 calls (3 extracted, 0 inferred, 0 ambiguous), 7 not resolved — tree-sitter@9ba2e932240e36aa",
+        "Wrote .cortex/index/index.json",
+        "Added to .gitignore: .cortex/index/, .cortex/findings/, .cortex/view/"
+      ],
+      "findings": {
+        "counts": {
+          "high": 1,
+          "medium": 1,
+          "low": 3
+        },
+        "items": [
+          {
+            "severity": "high",
+            "title": "No agent context file"
+          },
+          {
+            "severity": "medium",
+            "title": "No CONTEXT.md glossary"
+          },
+          {
+            "severity": "low",
+            "title": "No architecture decision records"
+          },
+          {
+            "severity": "low",
+            "title": "No committed memory store"
+          },
+          {
+            "severity": "low",
+            "title": "Hot spots"
+          }
+        ]
+      },
+      "loop": {
+        "greenfield": false,
+        "served": 0,
+        "total": 13,
+        "stages": [
+          "plan",
+          "design",
+          "build",
+          "test",
+          "deploy",
+          "maintain"
+        ],
+        "rows": [
+          {
+            "id": "intent",
+            "stage": "plan",
+            "status": "missing",
+            "title": "intent/ — the home for the artifact chain",
+            "why": "an idea with no committed home is re-litigated every time it is raised",
+            "needs": [],
+            "paths": [
+              "intent/README.md",
+              "intent/TEMPLATE.md"
+            ]
+          },
+          {
+            "id": "brief",
+            "stage": "build",
+            "status": "missing",
+            "title": "The root brief — what a new joiner would need on day one",
+            "why": "Express — read from package.json",
+            "needs": [],
+            "paths": [
+              "AGENTS.md",
+              "CLAUDE.md",
+              "GEMINI.md"
+            ]
+          },
+          {
+            "id": "team",
+            "stage": "build",
+            "status": "missing",
+            "title": "The agent team — one job per agent, each role picked on its own",
+            "why": "offers: architect, implementer, tester, reviewer — each picked on its own; project-manager waits: nothing to manage yet: no plan folder (intent/, docs/specs/ or docs/plans/)",
+            "needs": [],
+            "paths": [
+              ".claude/agents/",
+              ".claude/hooks/test-paths.sh",
+              ".claude/skills/team/SKILL.md",
+              "CLAUDE.md#Working as a team"
+            ]
+          },
+          {
+            "id": "stop-check",
+            "stage": "build",
+            "status": "missing",
+            "title": "The fast check before a turn that changed code ends",
+            "why": "`npm run lint` (the lint) runs before a turn ends, and only when the turn changed HEAD, the diff or an untracked file — a turn that only answered costs nothing",
+            "needs": [],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/check-on-stop.sh"
+            ]
+          },
+          {
+            "id": "guards",
+            "stage": "build",
+            "status": "missing",
+            "title": "Guards — deny rules for actions that cannot be undone, and a hook on request",
+            "why": "a force push, git reset --hard, git clean -f and rm -rf cannot be undone, and .claude/settings.json denies 0 of the 34 entries that stop them",
+            "needs": [
+              ".claude/settings.json that parses as JSON — Cortex merges into it and never overwrites it"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/guard-irreversible.sh"
+            ]
+          },
+          {
+            "id": "safe-to-run",
+            "stage": "build",
+            "status": "missing",
+            "title": "Safe to run — the commands this repo defines, allowed without asking, and a refusal log on request",
+            "why": "this repo defines npm test, npm run lint, and nothing says Claude may run them without asking",
+            "needs": [],
+            "paths": [
+              "CLAUDE.md#Safe to run",
+              ".claude/settings.json"
+            ]
+          },
+          {
+            "id": "verification",
+            "stage": "test",
+            "status": "missing",
+            "title": "The verification block — how Claude checks its own work",
+            "why": "test: npm test · lint: npm run lint — detected, so there are real commands for the block to send Claude to",
+            "needs": [
+              "a declared build, test or lint command — the block sends Claude to them"
+            ],
+            "paths": [
+              "CLAUDE.md#Verifying your work"
+            ]
+          },
+          {
+            "id": "verifier",
+            "stage": "test",
+            "status": "missing",
+            "title": "The verifier subagent — a fresh context window that checks the work",
+            "why": "npm test — a verdict from a fresh context is not coloured by the assumptions that produced the code",
+            "needs": [
+              "a declared test or build command"
+            ],
+            "paths": [
+              ".claude/agents/verifier.md"
+            ]
+          },
+          {
+            "id": "task-tests",
+            "stage": "test",
+            "status": "missing",
+            "title": "Tests at task completion — a task stays open while they fail",
+            "why": "`npm test` runs once and exits, so it can hold a task open when it fails; it runs when the session marks a task complete, not when a subagent finishes",
+            "needs": [],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/run-tests.sh"
+            ]
+          },
+          {
+            "id": "evals",
+            "stage": "test",
+            "status": "blocked",
+            "title": "evals/ — regression tests for the agent's own configuration",
+            "why": ".github/workflows is present — CLAUDE.md, skills and hooks steer the agent, so they deserve the regression testing code gets",
+            "needs": [
+              "CLAUDE.md or AGENTS.md — the configuration an eval regresses against"
+            ],
+            "paths": [
+              "evals/",
+              ".github/workflows/agent-evals.yml"
+            ]
+          },
+          {
+            "id": "review",
+            "stage": "deploy",
+            "status": "missing",
+            "title": "REVIEW.md — the review policy every PR is judged against",
+            "why": "1 generated path(s) detected (package-lock.json) — the do-not-report list can name them",
+            "needs": [
+              "code in the repo — there is nothing to write a review policy about yet"
+            ],
+            "paths": [
+              "REVIEW.md"
+            ]
+          },
+          {
+            "id": "pr-template",
+            "stage": "deploy",
+            "status": "missing",
+            "title": "The pull request section — how AI was used, and what a person verified",
+            "why": "no pull request template, so nothing asks whether an agent wrote the change or what a person ran",
+            "needs": [
+              "code in the repo — there is nothing to open a pull request about yet"
+            ],
+            "paths": [
+              ".github/pull_request_template.md#How this change was made"
+            ]
+          },
+          {
+            "id": "hooks",
+            "stage": "deploy",
+            "status": "missing",
+            "title": "Hooks — the deterministic layer behind the advisory ones",
+            "why": "protected paths to block: package-lock.json",
+            "needs": [],
             "paths": [
               ".claude/settings.json"
             ]
