@@ -38,12 +38,15 @@ rather than sanitising it.
     `.claude/settings.json`, creating the file if there is none, and leaves every other key as it
     was. It refuses a file that does not parse as JSON. `--auto-update`, a separate choice, also
     writes `"autoUpdate": true` on a `cortex` entry it adds, and never changes one already there.
+    `--ref` adds a version pin on the same terms.
   - `cortex-guards.mjs --write` adds deny rules to `permissions.deny` in `.claude/settings.json` and
-    leaves every other key as it was. It refuses a file that does not parse as JSON. `--hook`, a
-    separate choice, also stamps `.claude/hooks/guard-irreversible.sh` and adds the hook that runs it.
+    leaves every other key as it was. It refuses a file that does not parse as JSON. `--ask-mcp`, a
+    separate choice, adds four rules to `permissions.ask` for GitHub MCP tools. `--hook`, a separate
+    choice, also stamps `.claude/hooks/guard-irreversible.sh` and adds the hook that runs it. On a
+    Windows machine with no Git Bash it refuses `--hook` and writes nothing.
   - `cortex-safe-to-run.mjs --write` adds a `### Safe to run` list to the `## Verifying your work`
     section of `CLAUDE.md`, and the same commands to `permissions.allow` in `.claude/settings.json`. A
-    command taken off the list later loses its own entry, and no other entry is removed. `--log`, a
+    command taken off the list later loses its own entries, and no other entry is removed. `--log`, a
     separate choice, stamps a hook that writes each refused command and auto mode's reason to
     `.cortex/refusals.log`. That log is gitignored, stays on your machine, and nothing reads it but you.
   - `cortex remove --write` deletes what Cortex stamped and takes its lines out of shared files, and
@@ -53,6 +56,11 @@ rather than sanitising it.
   - `cortex-section.mjs --replace team` rewrites the `## Working as a team` section of `CLAUDE.md`,
     and only when it is an earlier release's text that nobody has changed. Every other line of the
     file stays as it was, and a section your team edited is never replaced.
+- **Outside the repo, Cortex reads** its own files in `~/.cortex/` (the denylist, the approved
+  destinations, the parser add-on), Claude Code's list of installed plugins, and git's `user.name`.
+  `cortex-skill-usage.mjs`, which `/trim-agent-docs` runs when you ask which skills are used, reads
+  Claude Code's session records under `~/.claude/projects` and takes only skill names and dates from
+  them. It writes and sends nothing.
 - **Updates are Claude Code's, not Cortex's.** Cortex never checks for a newer release. With
   auto-update turned on, Claude Code fetches the marketplace itself; the manual update is the two
   `claude plugin` commands on [Installation](#/install).
@@ -85,13 +93,19 @@ rather than sanitising it.
   release tag inside your CI to review each PR, and refuses to run it unless its code matches the
   digest recorded when the file was stamped, so a moved tag cannot change what runs
   ([ADR 0028](https://github.com/marinvch/Cortex/blob/master/docs/adr/0028-stamped-ci-verifies-cortex-by-content-digest.md)).
-  `agent-evals.yml` installs a pinned version of Claude Code from npm in your CI to run your eval
+  If you set the repository variable `CORTEX_REVIEW_MONTHLY` it does the same once a month, over the
+  whole repo. `agent-evals.yml` installs a pinned version of Claude Code from npm in your CI to run your eval
   cases. Both are files you read and commit. On a team's repo it can also add the `cortex`
   marketplace to `.claude/settings.json`; then Claude Code, not Cortex, clones
   `github.com/marinvch/Cortex`, or your fork, on each teammate's machine once they trust the folder.
   [The agent team](#/what-lands) is instructions too: agent files and a skill your own sessions follow, running your repo's own commands. The one
   network step they name is the Project manager reading an issue with `gh issue view` when a task
   names one.
+- **Through a proxy.** `git` follows `HTTPS_PROXY` and its own settings. The parser download and the
+  tracker calls do not unless you set `NODE_USE_ENV_PROXY=1` on Node 24 or later; until then they connect
+  directly, where your network allows it. If company traffic must go through a proxy, set it before you
+  use either: [Installation](#/install) has the settings. A proxy does not replace the approved list
+  below, which is checked first.
 - **No telemetry.** Nothing is sent to the author or to any service Cortex runs.
 
 ## One install, one world

@@ -11,7 +11,8 @@ hot spots, and the HTTP routes the code calls and serves. Built with **no LLM an
 the same tree always produces the same output — two runs agree byte for byte. That is what makes it safe in CI and cheap on every install.
 
 It lives at `.cortex/index/index.json` and is the source of truth for structure. It asks **git**
-which files belong to the repo, rather than guessing from ignore files.
+which files belong to the repo, rather than guessing from ignore files. A tracked file under `dist/`,
+`build/`, `out/`, `target/` or `coverage/` counts as source unless there is evidence that a build wrote it.
 
 **Imports are resolved by pattern, not by a parser.** A plugin install runs no build, so the import
 graph needs no parser. The consequence is stated rather than hidden: dynamic imports are invisible, so
@@ -19,8 +20,13 @@ every "who depends on this" number is a **floor**, never a total, and an orphan 
 question, never as a delete list.
 
 Pattern-based is not path-only. A monorepo's own packages resolve by name — `@scope/pkg` reaches
-the package's source through the workspace that declares it — and a Java class reaches the classes
-of its own package that it names without an import.
+the package's source through the workspace that declares it — a Rust workspace crate by the name in its
+`Cargo.toml`, and a Java class reaches the classes of its own package that it names without an import.
+
+**What was not read is counted and named.** An import of the repo's own code that reached no file is
+shown beside the import count, and so is a file that could not be read. A language whose imports Cortex
+cannot follow is reported as one it is blind to in that repo, so its files are not called unreferenced.
+COBOL, PL/SQL, Visual Basic, Perl and other older languages count as code on those terms.
 
 **Clusters.** The index groups files that import each other more than they import the rest of the
 repo, found by the Leiden method, and names each **cluster** by its **hub**, the member with the

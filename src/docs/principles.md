@@ -67,7 +67,8 @@ with no model, that the recorded score belongs to the text that ships, so an edi
 skill cannot merge until someone re-measures it. Cortex ships no hook for this: a hook fires when a
 skill loads, before any outcome exists, so it would be the model grading its own work, and its log
 would land in your repo. Only skills whose outcome can be checked exactly are covered, and no score
-is faked for the rest. *(ADR 0018)*
+is faked for the rest. Whether Claude Code reaches a ritual at all is measured separately, by hand, and
+nothing gates on that number because the sample is small. *(ADR 0018)*
 
 ## The agent team is yours, and your session runs it
 

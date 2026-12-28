@@ -130,7 +130,7 @@ export default function Home() {
 
         <p className="hero-lede">
           Cortex indexes a repository, reports what it finds, and — once you say so — writes the
-          context layer every developer’s agent reads: a small root brief, scoped briefs where they
+          context layer your team and its agents work from: a small root brief, scoped briefs where they
           are earned, a domain glossary, decisions, and a shared memory committed with the code.
         </p>
 
@@ -201,7 +201,7 @@ export default function Home() {
         <h2>One map, whoever reads it</h2>
         <ul className="audience">
           <li>A developer handed a codebase they did not write, who wants an agent that knows it from the first prompt.</li>
-          <li>A team whose developers use different agents, and want all of them to read one map.</li>
+          <li>A team whose developers use different agents, and want one map for all of them.</li>
           <li>A product owner or business analyst who needs a plain status traced to the code.</li>
         </ul>
         <dl className="starts">

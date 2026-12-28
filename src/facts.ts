@@ -29,8 +29,17 @@ export interface SiteFacts {
 
 export const facts = raw as SiteFacts
 
-/** The install block exactly as Cortex's README states it, one command per line. */
-export const installBlock = facts.install.commands.join('\n')
+// Cortex's README gives two ways to install: the one-line install, ending with the setup ritual, then
+// the two commands an older Claude Code needs instead. The facts file lists all of them in order.
+// Shown as one block they would read as four steps, so they are split after the setup ritual.
+const setupAt = facts.install.commands.findIndex(c => /^\/(cortex:)?setup-repo$/.test(c))
+const mainCount = setupAt < 0 ? facts.install.commands.length : setupAt + 1
+
+/** The install commands as Cortex's README states them, one per line. */
+export const installBlock = facts.install.commands.slice(0, mainCount).join('\n')
+
+/** The README's install commands for a Claude Code without the one-line install. */
+export const installOlderBlock = facts.install.commands.slice(mainCount).join('\n')
 
 /**
  * Fill `{{token}}` placeholders in a markdown page from the facts, so prose can state a fact
@@ -41,6 +50,7 @@ export function fillFacts(md: string): string {
     version: facts.version,
     node: facts.node,
     install: '```\n' + installBlock + '\n```',
+    installOlder: '```\n' + installOlderBlock + '\n```',
     ritualCount: String(facts.rituals.length),
     mcpToolCount: String(facts.mcpTools.length),
     repoTools: facts.mcpTools.filter(t => t.modes.includes('repo')).map(t => '`' + t.name + '`').join(', '),

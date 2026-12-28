@@ -1,9 +1,10 @@
 {
   "install": {
     "commands": [
+      "/plugin install cortex --marketplace marinvch/Cortex",
+      "/cortex:setup-repo",
       "/plugin marketplace add marinvch/Cortex",
-      "/plugin install cortex",
-      "/setup-repo"
+      "/plugin install cortex@cortex"
     ]
   },
   "mcpTools": [
@@ -101,13 +102,13 @@
   "node": ">=20",
   "rituals": [
     {
-      "does": "find deepening opportunities in a repo, report them as HTML, work one",
+      "does": "find modules worth deepening, report them as HTML, work one",
       "invocation": "user",
       "name": "architecture-review",
       "when": "on request"
     },
     {
-      "does": "vault health: find + fix orphans, dead links, misplaced files, privacy leaks; `score` for the read-only four-layer score, `graph` to rebuild the navigator",
+      "does": "vault health: fix orphans, dead links, misplaced files, privacy leaks; `score`; `graph`",
       "invocation": "model",
       "name": "audit-notes",
       "when": "periodic"
@@ -119,19 +120,19 @@
       "when": "before committing to a plan"
     },
     {
-      "does": "who depends on these files, and which of it no test covers; `--against` — where it collides with another session's change set; `--size` — one agent or a team, recommended",
+      "does": "who depends on these files, and what no test covers; `--against` another session; `--size`",
       "invocation": "model",
       "name": "change-impact",
       "when": "before a change"
     },
     {
-      "does": "the prompt gate — scores a vague prompt and sharpens it before work starts",
+      "does": "score the prompt and sharpen it before work starts",
       "invocation": "model",
       "name": "clarify-request",
       "when": "on a vague prompt"
     },
     {
-      "does": "install the Cortex Core plugin bundle, and register `mcp/server.js` at user scope for recall/capture",
+      "does": "install the Core plugin bundle; register `mcp/server.js` at user scope",
       "invocation": "user",
       "name": "connect-mcp",
       "when": "once per machine"
@@ -149,13 +150,13 @@
       "when": "each day"
     },
     {
-      "does": "build a red-capable loop first, ranked against the repo’s own invariants",
+      "does": "a loop that goes red first, then causes ranked against the repo's invariants",
       "invocation": "model",
       "name": "debug-issue",
       "when": "on a hard bug"
     },
     {
-      "does": "sharpen that repo's glossary — write its `CONTEXT.md` + ADRs",
+      "does": "sharpen the glossary: write its `CONTEXT.md` and ADRs",
       "invocation": "model",
       "name": "define-terms",
       "when": "per repo, ongoing"
@@ -185,7 +186,7 @@
       "when": "per product repo"
     },
     {
-      "does": "judge it against the repo's docs, one PR at a time, merge in an order that strands nothing",
+      "does": "judge it against the docs, one PR at a time, merge in an order that strands nothing",
       "invocation": "model",
       "name": "merge-work",
       "when": "work is finished"
@@ -215,7 +216,7 @@
       "when": "anytime"
     },
     {
-      "does": "render the index as one offline HTML page — overview, map, structure, files, areas, gaps",
+      "does": "render the index as one offline HTML page",
       "invocation": "model",
       "name": "repo-map",
       "when": "after install"
@@ -227,10 +228,10 @@
       "when": "on conflict"
     },
     {
-      "does": "committed · uncommitted · diverged, then what is left — before touching anything; where the repo is in the setup sequence, and the one command to run now",
+      "does": "committed, uncommitted, diverged, what is left, and the one command to run now",
       "invocation": "model",
       "name": "resume-work",
-      "when": "starting on work already in flight, or lost in the setup"
+      "when": "work in flight, or lost"
     },
     {
       "does": "Notice→Decide→Build interview; ship one artifact",
@@ -239,7 +240,7 @@
       "when": "biweekly"
     },
     {
-      "does": "judge a change against the repo's own docs, and spot the ones it made wrong",
+      "does": "judge a change against the repo's docs, and spot the ones it made wrong",
       "invocation": "model",
       "name": "review-change",
       "when": "before committing"
@@ -251,16 +252,16 @@
       "when": "per machine"
     },
     {
-      "does": "the single install: index, report, and stamp the whole SDLC loop in one pass, after one confirmation. A report-only path indexes and reports and writes nothing else",
+      "does": "index, report, and set up the whole loop after one confirmation; or a report only",
       "invocation": "model",
       "name": "setup-repo",
       "when": "**per repo — start here**"
     },
     {
-      "does": "each epic traced to the code its stories touched, what waits on an open ask, where the risk is. Never estimates",
+      "does": "each epic traced to the code, open asks, risk. Never estimates",
       "invocation": "model",
       "name": "story-map",
-      "when": "a PM's status, any time"
+      "when": "a PM's status"
     },
     {
       "does": "propose + write skills that fit the detected stack",
@@ -269,22 +270,22 @@
       "when": "after scaffold"
     },
     {
-      "does": "add summaries/roles/tags on top of the index. Costs tokens; optional",
+      "does": "add summaries, roles and tags on top of the index. Costs tokens; optional",
       "invocation": "model",
       "name": "summarize-files",
       "when": "on request"
     },
     {
-      "does": "bring Cortex's public site back in line with the source — refresh its facts, redraft changed pages, PR after approval",
+      "does": "refresh the public site's facts, redraft changed pages, PR after approval",
       "invocation": "model",
       "name": "sync-website",
-      "when": "after a Cortex release"
+      "when": "after a release"
     },
     {
-      "does": "audit + slim that repo's agent context files; judge which skills are never reached, redundant, or weaker than a plain prompt",
+      "does": "audit and slim agent context files; judge a skill collection by use",
       "invocation": "model",
       "name": "trim-agent-docs",
-      "when": "per repo, or when the skill collection has grown"
+      "when": "per repo"
     },
     {
       "does": "make the Cortex this session runs the one you edited",
@@ -299,16 +300,16 @@
       "when": "weekly"
     },
     {
-      "does": "brain notes + team-brain git history → what changed & why",
+      "does": "brain notes and git history: what changed and why",
       "invocation": "model",
       "name": "whats-changed",
       "when": "after time away"
     },
     {
-      "does": "the authoring discipline behind every file Cortex writes, and the steps that create and wire a new `skills/<name>/SKILL.md`",
+      "does": "the authoring discipline, and the steps that create and wire a new skill",
       "invocation": "model",
       "name": "write-agent-docs",
-      "when": "writing any agent-facing doc, or a new skill"
+      "when": "writing any agent-facing doc"
     },
     {
       "does": "write scoped `AGENTS.md` leaves + wire the root routing table",
@@ -324,5 +325,5 @@
     }
   ],
   "schema": 1,
-  "version": "3.3.0"
+  "version": "3.4.0"
 }

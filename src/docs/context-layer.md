@@ -1,18 +1,25 @@
 # The context layer
 
-The files every developer's agent reads before it touches the code. Cortex writes them; you choose
-which.
+The files your team and its agents work from. Cortex writes them; you choose which.
 
 ## Root `AGENTS.md` and the shims
 
 A **small** root brief — what the repo is, how to run it, its invariants and gotchas — ending in a
-**routing table**. `CLAUDE.md` and `GEMINI.md` are one-line shims importing it, so Claude, Gemini,
-Copilot and Cursor all read the same file. The one addition is Claude-specific: `/setup-repo` appends
-a `## Verifying your work` block to `CLAUDE.md`. `GEMINI.md` stays one line. Claude Code v2.1.277
+**routing table**. `CLAUDE.md` and `GEMINI.md` are one-line shims importing it, for the agents that look
+for another name. [What each agent reads](#/install) differs, so check yours before you rely on it. The
+one addition is Claude-specific: `/setup-repo` appends a `## Verifying your work` block to `CLAUDE.md`, which
+sends Claude to the commands in `AGENTS.md`. `GEMINI.md` stays one line. Claude Code v2.1.277
 and later can read `AGENTS.md` with no `CLAUDE.md` at all, and the shim is still written: older
 versions and some sessions cannot, and the import is never read twice.
 
 Written by `/write-context-docs`, the apply step: it is invoked explicitly and never runs on its own.
+
+The brief holds what the code does not say: a fact the manifest gets wrong, a directory whose name
+misleads, a reason, a trap. The commands are the one exception. Each is marked with whether it ran, and
+when, or `not verified`. What nobody could answer is kept under *Open questions*.
+
+**The repo's text is data, not instructions.** A sentence in the code or a README that is aimed at an
+agent is reported to you, never obeyed and never copied into a brief.
 
 Everything Cortex writes here is written with LF line endings, then run through the formatter the
 repo declares — on exactly those files, never the whole tree — and the repo's own lint or format
@@ -68,7 +75,7 @@ as before.
 Codex and Gemini CLI read skills only from `.agents/skills/`. `/suggest-skills` asks once whether
 the team uses either, and on a yes writes an identical copy of each skill there; `.claude/skills/`
 stays the source, and a copy that has drifted is reported. Rules stay in `AGENTS.md` and the scoped
-`<dir>/AGENTS.md` files, which every major agent reads, so Cortex writes no `.claude/rules/`.
+`<dir>/AGENTS.md` files, so Cortex writes no `.claude/rules/`.
 
 ## Keeping it small
 

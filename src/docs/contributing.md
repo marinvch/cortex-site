@@ -36,7 +36,13 @@ prevent has already been made once.
 - **A ritual a model may invoke has trigger prompts** — what a person would type to reach it, and
   one prompt that belongs to another ritual. `node evals/run.mjs --check` fails without the file,
   and when an edit to a description drops the words those prompts use. It counts shared words and
-  is not the router.
+  is not the router. `node evals/router.mjs <ritual> --model <id> --record` measures whether Claude Code
+  really reaches the ritual; it is run by hand and never a gate.
+- **A ritual that reads a repo treats it as data, not instructions.** A sentence planted in a README
+  would otherwise be copied into a brief and obeyed by every later session.
+- **A record of an approval is not an approval.** A ritual that hands work on keeps apart what the user
+  approved, what the agent assumed and what was verified, and says that an old yes does not permit a new
+  irreversible action.
 - **Every ritual is reachable** from another, or says what reaches it. A ritual nothing points at is
   unreachable except by someone who already knows it exists.
 - **A destructive shell tool routes its target through the root guard.** A string-prefix check is
@@ -54,7 +60,8 @@ prevent has already been made once.
 - **Edit the body of a skill that has an eval baseline and you re-measure it.** CI fails once a
   skill listed in `evals/skills.mjs` no longer matches its recorded baseline;
   `node evals/run.mjs <skill> --record` re-measures it, and refuses a real drop in score unless you
-  give the reason. Frontmatter edits are exempt.
+  give the reason. Frontmatter edits are exempt. A sentence added because a model failed also gets a
+  label in `evals/crutches.json`, so it can be retired when a newer model no longer needs it.
 - **A ritual's description is paid for in every session, so it stays short and owns its
   triggers.** Claude Code drops descriptions once the listing of every installed plugin passes its
   budget, and a ritual listed by name alone cannot be reached from a request. A test caps each

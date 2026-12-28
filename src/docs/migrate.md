@@ -13,7 +13,18 @@ Install Cortex, then run this first, inside that repo:
 ```
 
 It **harvests first and deletes second**: the old engine's memory is read and folded into the
-repo's `AGENTS.md` before anything is removed, so no knowledge is lost across the change.
+repo's `AGENTS.md` before anything is removed, so no knowledge is lost across the change. An ADR in
+`docs/adr/` records what was migrated.
+
+**It deletes files, never whole folders.** The engine also wrote into folders Copilot uses, such as
+`.github/agents/`, so each file there is judged on its own:
+
+- **delete** — unchanged since the engine wrote it, or one of the engine's own files in its own folders.
+- **ask** — tied to the engine, but it may be yours. It is deleted only when you name it.
+- **keep** — nothing ties it to the engine, so no step touches it.
+
+You see that list and say yes to it first. Then exactly those files are archived outside the repo, and
+if the archive cannot be made, nothing is deleted.
 
 It looks in three places the old setup hides, and each of those checks is read-only:
 

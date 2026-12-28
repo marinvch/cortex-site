@@ -10,7 +10,8 @@ each write their own file, so their branches merge with no conflict.
 
 An **author** is a slug (`a-z`, `0-9`, `-`) of `CORTEX_AUTHOR`, or of git `user.name` when that is
 not set — never an email address. Memory is committed, so the name is in every checkout: set
-`CORTEX_AUTHOR` to a short handle such as `dev-a` to choose the one that is published.
+`CORTEX_AUTHOR` to a short handle such as `dev-a` to choose the one that is published. A name outside
+plain ASCII gets a short code at the end, and `CORTEX_AUTHOR` chooses a readable one.
 
 A **day file**, `<date>.md`, holds every author's entries for a day and names none of them. It is
 what Cortex wrote before 2.41.48, and what it still writes — saying so each time — when there is no
@@ -18,6 +19,9 @@ usable name. Two branches that each write a day file on the same day conflict wh
 layouts are read, a day file is never moved or rewritten, and one date can hold both.
 
 Memory is **authored, not derived** — it is never regenerated, and it is not a cache.
+
+An entry is **not shared until it is committed**, and removing a git worktree deletes uncommitted
+entries for good.
 
 ## The gate
 
@@ -39,6 +43,13 @@ They are **not** interchangeable. The cut is in-flight state versus durable know
 | `/resume-work` | nothing — it reads the repo first | starting on work already in flight: committed, uncommitted, diverged, then what is left |
 
 Running `/handover-notes` alone on a day that taught you something parks the work and loses the lesson.
+
+`/end-of-day-summary` and `/handover-notes` both say what stands behind a decision: what you **approved**, quoted and
+dated, what the agent **assumed**, and what was **verified**, and how. A recorded approval does not permit a
+new deletion, release, data migration or force-push: that needs a fresh yes.
+
+Claude Code's own auto memory is a different store. It stays on one machine and belongs to one user, so a
+personal preference goes there and a lesson about the code goes here.
 
 ## A shared team brain
 
