@@ -86,6 +86,10 @@ slug, share one file and can conflict as before; setting `CORTEX_AUTHOR` ends it
 than 2.41.43 does not read the day directories, so a developer on one sees fewer entries, never
 wrong ones, until they update.
 
+An entry is written by `/end-of-day-summary`, or when you ask for one. `/setup-repo` also offers a reminder, as a
+yes or no of its own, unticked: a hook that asks once in a session that committed work and wrote nothing
+down. Claude proposes the entry and saves it only on your yes.
+
 **An entry is shared only once it is committed.** Commit `.cortex/memory/` before a git worktree is
 removed, because removing the worktree deletes uncommitted entries for good.
 
@@ -189,7 +193,7 @@ is watching waits there, and a `claude -p` run is refused the call.
 
 A second layer is its own yes or no, unticked. `--hook` stamps `.claude/hooks/guard-irreversible.sh`,
 which reads every word of a Bash or PowerShell command and refuses the same actions however they are
-spelled. It has these costs and gaps:
+spelled. It follows `cd` too, so `cd / && rm -rf home` is refused. It has these costs and gaps:
 
 - A command that only mentions one of these actions, such as a commit message, is refused too.
 - **A `/ship` or `/steward` watch does not start in the repo while the hook is there.** The deny rules
@@ -197,7 +201,8 @@ spelled. It has these costs and gaps:
 - **On Windows it needs Git Bash**, on the machine of everyone who opens the repo. Without it every shell
   call is blocked.
 - It does not see an MCP tool, a script Claude writes first and then runs, or a delete that walks the
-  tree another way, such as `find . -delete`. The sandbox is the boundary for those on macOS, Linux and
+  tree another way, such as `find . -delete`. Nor does it know that an earlier call left the session
+  outside the repo. The sandbox is the boundary for those on macOS, Linux and
   WSL2. It does not run on native Windows: use WSL2, a container or a VM there.
 
 ### Hooks on Windows
