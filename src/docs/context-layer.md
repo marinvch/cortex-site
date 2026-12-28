@@ -42,6 +42,11 @@ critical, high-churn, or holds invariants an agent could violate — and wires i
 table. It proposes candidates from the index, or takes a directory you name; you confirm each one.
 One filename per area, never a sprawl of per-topic files.
 
+**In Claude Code**, a `CLAUDE.md` at the root keeps it from reading a scoped brief until it follows the
+routing table. So `/setup-repo` and `/write-area-brief` offer a small file in `.claude/rules/areas/` for
+each brief. It imports the brief when Claude works in that area and holds no rule of its own:
+`AGENTS.md` stays the only place a rule is written.
+
 Where a test already fails when an invariant breaks, the brief names that test file in the rule.
 The run ends by saying which of the rules it wrote name a test and which name none, read from
 `node index/cortex-review.mjs --rules`. That command lists every rule under an `Invariants`,

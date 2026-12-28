@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "3.4.0",
+  "version": "3.5.2",
   "scenarios": [
     {
       "id": "new",
@@ -205,6 +205,20 @@
             ],
             "paths": [
               ".claude/settings.json"
+            ]
+          },
+          {
+            "id": "memory-prompt",
+            "stage": "maintain",
+            "status": "blocked",
+            "title": "A reminder to keep what a session learned",
+            "why": ".cortex/memory/ holds nothing yet, and an entry is written only when somebody remembers to",
+            "needs": [
+              "AGENTS.md — the brief comes before the memory beside it"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/propose-memory.sh"
             ]
           },
           {
@@ -471,6 +485,20 @@
             ],
             "paths": [
               ".github/workflows/cortex-review.yml"
+            ]
+          },
+          {
+            "id": "memory-prompt",
+            "stage": "maintain",
+            "status": "blocked",
+            "title": "A reminder to keep what a session learned",
+            "why": ".cortex/memory/ holds nothing yet, and an entry is written only when somebody remembers to",
+            "needs": [
+              "AGENTS.md — the brief comes before the memory beside it"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/propose-memory.sh"
             ]
           },
           {
@@ -749,6 +777,20 @@
             ],
             "paths": [
               ".claude/settings.json"
+            ]
+          },
+          {
+            "id": "memory-prompt",
+            "stage": "maintain",
+            "status": "blocked",
+            "title": "A reminder to keep what a session learned",
+            "why": ".cortex/memory/ holds nothing yet, and an entry is written only when somebody remembers to",
+            "needs": [
+              "AGENTS.md — the brief comes before the memory beside it"
+            ],
+            "paths": [
+              ".claude/settings.json",
+              ".claude/hooks/propose-memory.sh"
             ]
           },
           {
