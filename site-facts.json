@@ -108,6 +108,12 @@
       "when": "on request"
     },
     {
+      "does": "answer from the team's cross-repository map: screen, endpoint, service, handler",
+      "invocation": "model",
+      "name": "ask-another-repo",
+      "when": "a question leaves this repo"
+    },
+    {
       "does": "vault health: fix orphans, dead links, misplaced files, privacy leaks; `score`; `graph`",
       "invocation": "model",
       "name": "audit-notes",
